@@ -5,7 +5,7 @@
  * A layer is a copy of the toolkit's own texture for the material (HdTextureCache), every mip level
  * read back and written into the array, so the retained scene samples the very texels the emulated
  * path does. Two arrays: 64x64 for small materials, the toolkit's texture size for the rest, and a
- * third, 256x256, for fresh textures (HdSettings.textureReplacements). Each has
+ * third, 256x256, for the sharper textures (HdSettings.sharperTextures). Each has
  * a linear and a nearest sampler; the material's filter, wrap and mipmapping are kept in its flags.
  *
  * A material is "batchable" when the plain combiner draws it (effect types 0 and 6, not HDR, not
@@ -56,9 +56,9 @@ class HdMaterials(private val toolkit: HdToolkit) {
         const val UNIT_FINE_LINEAR: Int = 28
         const val UNIT_FINE_NEAREST: Int = 29
 
-        /** The fresh textures' size; their array holds at most FINE_LAYERS (45 MB with mipmaps). */
+        /** The sharper textures' size; their array holds them all (HdMaterialProvider.SHARPER, 22 MB with mipmaps). */
         const val FINE_SIZE: Int = 256
-        private const val FINE_LAYERS: Int = 128
+        private const val FINE_LAYERS: Int = 64
 
         private const val ARRAY_BUDGET_BYTES: Long = 96L * 1024L * 1024L
     }
@@ -371,10 +371,7 @@ class HdMaterials(private val toolkit: HdToolkit) {
         GL33C.glBindSampler(unit, sampler)
     }
 
-    /** Whether the fresh textures' array is three quarters full: the next region build starts it afresh (HdSceneRenderer.build). */
-    fun fineFilling(): Boolean = fine.capacity > 0 && fine.layers * 4 >= fine.capacity * 3
-
-    /** Forgets every slot (a texture changed: fresh textures on or off); slots are made again as used. */
+    /** Forgets every slot (a texture changed: sharper textures on or off); slots are made again as used. */
     fun reset() {
         slotOfMaterial = IntArray(0)
         slotCount = 1

@@ -770,7 +770,7 @@ class HdToolkit : Toolkit, SceneTargetToolkit {
 				val code: Int = red or (green shl 8)
 				val texture: Int = if (code >= 4096) this.sceneRenderer.textureOfSlot(code - 4096) else code
 				val maps: Int = this.materialMaps.slotOf(texture)
-				d.hoveredTexture = "Texture " + texture + (if (code >= 4096) " (retained scene, material slot " + (code - 4096) + ")" else "") + (if (maps >= 0) ", material maps slot " + maps else ", no material maps")
+				d.hoveredTexture = "Texture " + texture + (if (code >= 4096) " (retained scene, material slot " + (code - 4096) + ")" else "") + (if (maps >= 0) ", material slot " + maps else "")
 			} else {
 				d.hoveredTexture = "No texture under the mouse (untextured, or outside the 3D view)"
 			}
@@ -911,7 +911,7 @@ class HdToolkit : Toolkit, SceneTargetToolkit {
 
 	// the texture filtering the world textures were made with (HdSettings.mipmaps, anisotropy)
 	private var texturesMipmapped: Boolean = false
-	private var texturesReplaced: Boolean = false
+	private var texturesSharper: Boolean = false
 	private var texturesAnisotropy: Int = 0
 
 	// 634HD: the data files (lights, environments, materials, overrides, foliage), read on first use
@@ -3460,9 +3460,9 @@ class HdToolkit : Toolkit, SceneTargetToolkit {
 			org.lwjgl.opengl.GL33C.glBeginQuery(org.lwjgl.opengl.GL33C.GL_TIME_ELAPSED, this.gpuQueries[this.gpuQueryIndex])
 			this.gpuQueryActive = true
 		}
-		if (HdSettings.textureReplacements != this.texturesReplaced) {
-			// fresh textures on or off: every world texture is made again, the retained scene too
-			this.texturesReplaced = HdSettings.textureReplacements
+		if (HdSettings.sharperTextures != this.texturesSharper) {
+			// sharper textures on or off: every world texture is made again, the retained scene too
+			this.texturesSharper = HdSettings.sharperTextures
 			this.textureCache.reset()
 			this.sceneRenderer.resetMaterials()
 			if (this.sceneRenderer.built && Scene.stringStack != null) {

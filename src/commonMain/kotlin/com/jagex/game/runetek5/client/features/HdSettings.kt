@@ -102,7 +102,7 @@ object HdSettings {
 	@JvmField
 	var particles: Boolean = false
 
-	/** Phase 5 material maps (materials.json): normal, occlusion/roughness, emissive and height maps. */
+	/** The materials of materials.json: the flowing, unlit fire cape and lava. */
 	@JvmField
 	var materials: Boolean = false
 
@@ -161,9 +161,9 @@ object HdSettings {
 	@JvmField
 	var lightingModel: Boolean = false
 
-	/** Fresh texture art: a game texture with a replacement albedo in materials.json draws with it. */
+	/** The game's own textures drawn at 256x256 where that gives the same picture (HdMaterialProvider.SHARPER). */
 	@JvmField
-	var textureReplacements: Boolean = false
+	var sharperTextures: Boolean = false
 
 	/** Grass and plants bend away from the player and NPCs walking through them. */
 	@JvmField
@@ -184,7 +184,7 @@ object HdSettings {
 		"tonemap", "dither", "anisotropy", "mipmaps", "fog", "fade", "ambientOcclusion", "pixelLighting",
 		"shadows", "lights", "terrainBlend", "water", "foliage", "sky", "softParticles", "fxaa", "bloom",
 		"colourGrading", "interfaceScale", "smoothInterface", "materials", "particles", "panel",
-		"cutoutShadows", "worldTextures", "environmentLighting", "caustics", "grassDisplacement", "dayNight", "textureReplacements", "lightingModel", "playerLight", "reflections", "lightGrid",
+		"cutoutShadows", "worldTextures", "environmentLighting", "caustics", "grassDisplacement", "dayNight", "sharperTextures", "lightingModel", "playerLight", "reflections", "lightGrid",
 	)
 
 	/** The switches a player sets on the 634HD page of Graphics Options (HdOptionsScreen) and that are saved. */
@@ -192,7 +192,7 @@ object HdSettings {
 	val SAVED: Array<String> = arrayOf(
 		"tonemap", "dither", "anisotropy", "mipmaps", "fog", "fade", "ambientOcclusion", "pixelLighting",
 		"shadows", "lights", "terrainBlend", "water", "foliage", "sky", "softParticles", "fxaa", "bloom",
-		"colourGrading", "materials", "particles", "cutoutShadows", "worldTextures", "environmentLighting", "caustics", "grassDisplacement", "dayNight", "textureReplacements", "lightingModel", "playerLight", "reflections", "lightGrid",
+		"colourGrading", "materials", "particles", "cutoutShadows", "worldTextures", "environmentLighting", "caustics", "grassDisplacement", "dayNight", "sharperTextures", "lightingModel", "playerLight", "reflections", "lightGrid",
 	)
 
 	/** Saved too, but not part of the presets: the whole client's draw distance and interface scale. */
@@ -264,7 +264,7 @@ object HdSettings {
 		reflections = level >= 3
 		playerLight = level >= 2
 		grassDisplacement = level >= 3
-		textureReplacements = level >= 3
+		sharperTextures = level >= 3
 		lightingModel = level >= 3
 		version++
 		return null
@@ -362,7 +362,7 @@ object HdSettings {
 		"playerLight" -> onOff(playerLight)
 		"reflections" -> onOff(reflections)
 		"grassDisplacement" -> onOff(grassDisplacement)
-		"textureReplacements" -> onOff(textureReplacements)
+		"sharperTextures" -> onOff(sharperTextures)
 		"lightingModel" -> onOff(lightingModel)
 		"dayNight" -> if (dayNight == 0) "off" else if (dayNight < 0) "realtime" else dayNight.toString()
 		"renderDistance" -> if (renderDistance > 0.0) number(renderDistance) else "auto"
@@ -489,7 +489,7 @@ object HdSettings {
 			"playerlight" -> playerLight = flag(on, off) ?: return "takes on or off"
 			"reflections" -> reflections = flag(on, off) ?: return "takes on or off"
 			"grassdisplacement" -> grassDisplacement = flag(on, off) ?: return "takes on or off"
-			"texturereplacements" -> textureReplacements = flag(on, off) ?: return "takes on or off"
+			"sharpertextures" -> sharperTextures = flag(on, off) ?: return "takes on or off"
 			"lightingmodel" -> lightingModel = flag(on, off) ?: return "takes on or off"
 			"daynight" -> dayNight = if (off) 0 else if (text == "realtime") -1 else if (number in 1..1440) number else return "takes off, realtime, or the minutes a day lasts (1 to 1440)"
 			"renderdistance" -> {
@@ -532,7 +532,7 @@ object HdSettings {
 				playerLight = enable
 				reflections = enable
 				grassDisplacement = enable
-				textureReplacements = enable
+				sharperTextures = enable
 				lightingModel = enable
 			}
 			else -> return "unknown setting " + name
@@ -553,7 +553,7 @@ object HdSettings {
 		"terrainBlend " + onOff(terrainBlend) + ", water " + water + ", foliage " + onOff(foliage) + ", softParticles " + onOff(softParticles),
 		"fxaa " + onOff(fxaa) + ", bloom " + onOff(bloom) + ", colourGrading " + onOff(colourGrading),
 		"interfaceScale " + interfaceScale + ", smoothInterface " + onOff(smoothInterface) + ", materials " + onOff(materials) + ", particles " + onOff(particles),
-		"cutoutShadows " + onOff(cutoutShadows) + ", worldTextures " + onOff(worldTextures) + ", environmentLighting " + onOff(environmentLighting) + ", caustics " + onOff(caustics) + ", lightGrid " + onOff(lightGrid) + ", playerLight " + onOff(playerLight) + ", reflections " + onOff(reflections) + ", grassDisplacement " + onOff(grassDisplacement) + ", textureReplacements " + onOff(textureReplacements) + ", lightingModel " + onOff(lightingModel) + ", dayNight " + valueOf("dayNight"),
+		"cutoutShadows " + onOff(cutoutShadows) + ", worldTextures " + onOff(worldTextures) + ", environmentLighting " + onOff(environmentLighting) + ", caustics " + onOff(caustics) + ", lightGrid " + onOff(lightGrid) + ", playerLight " + onOff(playerLight) + ", reflections " + onOff(reflections) + ", grassDisplacement " + onOff(grassDisplacement) + ", sharperTextures " + onOff(sharperTextures) + ", lightingModel " + onOff(lightingModel) + ", dayNight " + valueOf("dayNight"),
 		"renderDistance " + valueOf("renderDistance") + ", scale " + valueOf("scale") + " (from the next start)",
 	)
 

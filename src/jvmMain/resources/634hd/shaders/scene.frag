@@ -29,7 +29,7 @@ uniform sampler2DArray uSmallLinear;
 uniform sampler2DArray uSmallNearest;
 uniform sampler2DArray uLargeLinear;
 uniform sampler2DArray uLargeNearest;
-// fresh textures, 256x256 (HdMaterials.fine): the table's array index 2
+// the sharper textures, 256x256 (HdMaterials.fine): the table's array index 2
 uniform sampler2DArray uFineLinear;
 uniform sampler2DArray uFineNearest;
 
@@ -107,7 +107,7 @@ void main() {
     vec4 material = texelFetch(uMaterials, vMaterial * 2);
     vec4 extra = texelFetch(uMaterials, vMaterial * 2 + 1);
     bool textured = (int(material.w) & FLAG_TEXTURED) != 0;
-    // the texture's 634HD maps (HD_MATERIALS): extra.w is its slot plus one, 0 without
+    // the texture's material (HD_MATERIALS): extra.w is its slot plus one, 0 without
     if (textured) mapSlot = int(extra.w) - 1;
     // an unlit material (hd_material.glsl; lava): the texture alone, the colour and every light passed over
     bool unlit = hdUnlit(mapSlot);
@@ -117,8 +117,7 @@ void main() {
     }
     vec4 color = primary;
     if (textured) {
-        // the flow (a flowing material) before the parallax, so the albedo and the maps agree
-        mapUv = hdParallaxUv(mapSlot, hdFlowUv(mapSlot, vTexCoord), vViewPos);
+        mapUv = hdFlowUv(mapSlot, vTexCoord);
         vec4 tex = hdColour(sampleMaterial(material, extra, mapUv));
         int op = int(material.z);
         if (op == 1) {
@@ -150,12 +149,11 @@ void main() {
     }
     if (unlit) {
         // shown as the game shows it whatever the tonemap, as ff.frag shows the water and the cape
-        color = hdUnlitMaterial(mapSlot, color, mapUv);
+        color = hdGlow(mapSlot, color, mapUv);
         if (hdOn(HD_LINEAR)) color.rgb = hdTonemapInverse(hdToSrgb(color.rgb));
     } else if (hdOn(HD_LIGHTING_MODEL) && (int(material.w) & FLAG_UNLIT) == 0) {
-        color = hdLightModel(mapSlot, color, mapUv, vViewPos, vEyeNormal);
+        color = hdLightModel(color, vViewPos, vEyeNormal);
     } else {
-        color = hdApplyMaterial(mapSlot, color, mapUv, vViewPos);
         color = hdApplyShadow(color, vViewPos, vEyeNormal);
     }
     // the retained scene's occlusion is baked into its vertices once the region is baked; the height

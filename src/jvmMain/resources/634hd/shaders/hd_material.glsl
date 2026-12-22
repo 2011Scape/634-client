@@ -1,36 +1,23 @@
-// Not part of the original client: 634HD (toolkit 6). Phase 5 material maps (HD_MATERIALS), for
-// fragment shaders only (hd_lib.glsl first). A texture with maps (materials.json) has a slot in the
-// HdMaterialMaps block (HdMaterialMaps.kt) and a layer in three texture arrays: tangent-space normal
-// (x, y), packed occlusion/roughness/emissive mask with the height in alpha, and emitted colour. The cache
-// texture stays the albedo. The tangent frame comes from the fragment's position and uv derivatives,
-// so no vertex data is needed and the ground, models and the retained scene all take maps.
+// Not part of the original client: 634HD (toolkit 6). The materials of materials.json, for fragment
+// shaders only (hd_lib.glsl first): the flowing, unlit fire cape and lava (HD_MATERIALS), the lighting
+// model, and the water surface. A listed texture has a slot in the HdMaterialMaps block
+// (HdMaterialMaps.kt); the cache texture stays its colour.
 
-#define HD_MAX_MAPS 448
+#define HD_MAX_MAPS 128
 
 layout(std140) uniform HdMaterialMaps {
-    // x: layer, y: specular strength, z: emissive strength, w: parallax depth
-    vec4 hdMapA[HD_MAX_MAPS];
-    // x: has normal, y: has orm, z: has emissive, w: the emissive array's layer
-    vec4 hdMapB[HD_MAX_MAPS];
-};
-
-// texture units 19, 20 and 21 (HdShaders.link)
-uniform sampler2DArray uHdNormalMaps;
-uniform sampler2DArray uHdOrmMaps;
-uniform sampler2DArray uHdEmissiveMaps;
-
-// The flowing textures (the fire cape and lava), a second block: the first sits just under GL's
-// least block size (HdMaterialMaps.kt).
-layout(std140) uniform HdMaterialFlow {
+    // x: the glow map's layer plus one (0: none), y: its strength
+    vec4 hdMapGlow[HD_MAX_MAPS];
     // x: the flow map's layer plus one (0: none), y: its strength, z and w: 1 / the seconds the map
     // takes to slide once along u and v (0: it stands still)
-    vec4 hdMapC[HD_MAX_MAPS];
-    // x and y: extra scroll in uv per second on top of the game's own, z: unlit (1), w: the water type plus
-    // one (0: the default type; HdWaterTypes below)
-    vec4 hdMapD[HD_MAX_MAPS];
+    vec4 hdMapFlow[HD_MAX_MAPS];
+    // x and y: extra scroll in uv per second on top of the game's own, z: unlit (1), w: the water type
+    // (0: the default; HdWaterTypes below)
+    vec4 hdMapExtra[HD_MAX_MAPS];
 };
 
-// texture unit 31 (HdShaders.link): the flow maps, sRGB (read linearised)
+// texture units 21 and 31 (HdShaders.link): the glow maps, and the flow maps, sRGB (read linearised)
+uniform sampler2DArray uHdGlowMaps;
 uniform sampler2DArray uHdFlowMaps;
 
 // 634HD: the water's reflection (HdReflections, unit 26): the viewport it is for (z 0: none), and the
@@ -39,7 +26,7 @@ uniform vec4 uHdReflection;
 uniform sampler2D uHdReflectionMap;
 
 // 634HD's water surface (HdSettings.water 2): the water types,
-// a third block (HdMaterialMaps.loadWaterTypes); type 0 the defaults, a water material's own at hdMapD.w.
+// a second block (HdMaterialMaps.loadWaterTypes); type 0 the defaults, a water material's own at hdMapExtra.w.
 // Its maps are trailing layers of the flow array (water_normal_map_1, water_foam, water_flow_map).
 #define HD_MAX_WATER_TYPES 16
 layout(std140) uniform HdWaterTypes {
@@ -72,7 +59,7 @@ bool hdHasMaps(int slot) {
 // Whether the material is drawn as its texture alone: no lighting, shadow or occlusion, the face
 // colour ignored (the fire cape and lava).
 bool hdUnlit(int slot) {
-    return hdHasMaps(slot) && hdMapD[slot].z > 0.5;
+    return hdHasMaps(slot) && hdMapExtra[slot].z > 0.5;
 }
 
 // The flowing texture: [uv] slid by the material's extra scroll, then moved by the flow map's red
@@ -81,102 +68,27 @@ bool hdUnlit(int slot) {
 // (seconds, wrapping hourly): a repeating texture reads the same, and the uv keeps its precision.
 vec2 hdFlowUv(int slot, vec2 uv) {
     if (!hdHasMaps(slot)) return uv;
-    uv += fract(hdMapD[slot].xy * hdTime.x);
-    if (hdMapC[slot].x > 0.5) {
-        vec2 flowUv = uv - fract(vec2(hdTime.x) * hdMapC[slot].zw);
-        uv += texture(uHdFlowMaps, vec3(flowUv, hdMapC[slot].x - 1.0)).xy * hdMapC[slot].y;
+    uv += fract(hdMapExtra[slot].xy * hdTime.x);
+    if (hdMapFlow[slot].x > 0.5) {
+        vec2 flowUv = uv - fract(vec2(hdTime.x) * hdMapFlow[slot].zw);
+        uv += texture(uHdFlowMaps, vec3(flowUv, hdMapFlow[slot].x - 1.0)).xy * hdMapFlow[slot].y;
     }
     return uv;
 }
 
-// An unlit material's [color]: only its emission is added (lava keeps its glow; the fire cape has none).
-vec4 hdUnlitMaterial(int slot, vec4 color, vec2 uv) {
-    if (!hdHasMaps(slot) || hdMapB[slot].z < 0.5) return color;
-    float layer = hdMapA[slot].x;
-    float mask = hdMapB[slot].y > 0.5 ? texture(uHdOrmMaps, vec3(uv, layer)).b : 0.0;
-    color.rgb += hdColour(texture(uHdEmissiveMaps, vec3(uv, hdMapB[slot].w))).rgb * mask * hdMapA[slot].z;
+// [color] with the unlit material's glow added (lava's; the fire cape has none). The game mirrors its
+// textures across as it uploads them (getPixels readReversed, getPixelsArgb always); the map is not.
+vec4 hdGlow(int slot, vec4 color, vec2 uv) {
+    if (!hdHasMaps(slot) || hdMapGlow[slot].x < 0.5) return color;
+    vec4 glow = texture(uHdGlowMaps, vec3(1.0 - uv.x, uv.y, hdMapGlow[slot].x - 1.0));
+    color.rgb += hdColour(glow).rgb * glow.a * hdMapGlow[slot].y;
     return color;
 }
 
-// The tangent frame at a fragment: tangent along u, bitangent along v, the face normal (towards the
-// viewer) - from screen-space derivatives of the eye-space position and the texture coordinates.
-mat3 hdTangentFrame(vec3 viewPos, vec2 uv) {
-    vec3 dp1 = dFdx(viewPos);
-    vec3 dp2 = dFdy(viewPos);
-    vec2 duv1 = dFdx(uv);
-    vec2 duv2 = dFdy(uv);
-    vec3 n = normalize(cross(dp1, dp2));
-    if (dot(n, -viewPos) < 0.0) n = -n;
-    vec3 dp2perp = cross(dp2, n);
-    vec3 dp1perp = cross(n, dp1);
-    vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
-    vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
-    float scale = inversesqrt(max(max(dot(t, t), dot(b, b)), 1e-20));
-    return mat3(t * scale, b * scale, n);
-}
-
-// [uv] moved by the height map (parallax offset, a few steps), for a material with a parallax depth.
-vec2 hdParallaxUv(int slot, vec2 uv, vec3 viewPos) {
-    if (!hdHasMaps(slot) || hdMapA[slot].w <= 0.0 || hdMapB[slot].y < 0.5) return uv;
-    mat3 tbn = hdTangentFrame(viewPos, uv);
-    vec3 view = normalize(-viewPos) * tbn;
-    float layer = hdMapA[slot].x;
-    float depth = hdMapA[slot].w;
-    vec2 step = view.xy / max(view.z, 0.25) * depth / 6.0;
-    vec2 p = uv;
-    float current = 0.0;
-    float height = 1.0 - texture(uHdOrmMaps, vec3(p, layer)).a;
-    for (int i = 0; i < 6 && current < height; i++) {
-        p -= step;
-        current += 1.0 / 6.0;
-        height = 1.0 - texture(uHdOrmMaps, vec3(p, layer)).a;
-    }
-    return p;
-}
-
-// [color] with the material's maps: the surface relit by its normal map (the ratio of sun and
-// ambient light on the mapped normal to that on the face), occlusion, a specular highlight from the
-// roughness, and emission (added, unlit).
-vec4 hdApplyMaterial(int slot, vec4 color, vec2 uv, vec3 viewPos) {
-    if (!hdHasMaps(slot)) return color;
-    float layer = hdMapA[slot].x;
-    mat3 tbn = hdTangentFrame(viewPos, uv);
-    vec3 face = tbn[2];
-    vec3 n = face;
-    if (hdMapB[slot].x > 0.5) {
-        // x and y from the map (BC5 keeps two channels), z rebuilt
-        vec2 xy = texture(uHdNormalMaps, vec3(uv, layer)).xy * 2.0 - 1.0;
-        vec3 mapped = vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0)));
-        n = normalize(tbn * mapped);
-    }
-    vec4 orm = hdMapB[slot].y > 0.5 ? texture(uHdOrmMaps, vec3(uv, layer)) : vec4(1.0, 0.7, 0.0, 1.0);
-    vec3 sun = hdSunDirection.w > 0.5 ? hdSunDirection.xyz : vec3(0.0, 1.0, 0.0);
-    float ambient = max(dot(hdAmbientColour.rgb, vec3(0.333)), 0.05);
-    float sunLight = max(dot(hdSunColour.rgb, vec3(0.333)), 0.0);
-    float flat_ = ambient + sunLight * max(dot(face, sun), 0.0);
-    float mappedLight = ambient + sunLight * max(dot(n, sun), 0.0);
-    // a bumpy surface turns, on average, a little away from the light: 1.08 keeps the overall
-    // brightness where the game had it, so the maps add relief rather than darken
-    float relight = clamp(mappedLight / max(flat_, 0.05) * 1.08, 0.45, 1.6);
-    vec3 rgb = hdScaleLight(color.rgb, relight * mix(1.0, orm.r, 0.45));
-    // a highlight that narrows as the surface gets smoother
-    float roughness = orm.g;
-    vec3 view = normalize(-viewPos);
-    vec3 halfway = normalize(view + sun);
-    float shininess = mix(96.0, 6.0, roughness);
-    float highlight = pow(max(dot(n, halfway), 0.0), shininess) * (1.0 - roughness) * hdMapA[slot].y;
-    rgb = hdAddHighlight(rgb, hdSunColour.rgb * highlight * hdShadow(viewPos));
-    if (hdMapB[slot].z > 0.5) {
-        rgb += hdColour(texture(uHdEmissiveMaps, vec3(uv, hdMapB[slot].w))).rgb * orm.b * hdMapA[slot].z;
-    }
-    return vec4(rgb, color.a);
-}
-
 // The lighting model (HD_LIGHTING_MODEL): the light a surface with [normal] (eye space, unit) gets, as
-// a sum of terms - ambient and a hemisphere of sky light from above and warm bounce light from below
-// (both scaled by [occlusion], the occlusion map), and the sun on the normal, scaled by [sun] (1 lit,
-// 0 in shadow). In the game's colour units: the ambient and sun colours are the frame's.
-vec3 hdModelLight(vec3 normal, vec3 up, float occlusion, float sun) {
+// a sum of terms - ambient and a hemisphere of sky light from above and warm bounce light from below,
+// and the sun on the normal, scaled by [sun] (1 lit, 0 in shadow). In the game's colour units: the ambient and sun colours are the frame's.
+vec3 hdModelLight(vec3 normal, vec3 up, float sun) {
     vec3 ambient = max(hdAmbientColour.rgb, vec3(0.05));
     float ambientLevel = dot(ambient, vec3(0.333));
     // sky light: mostly the ambient's own colour, a little of the sky's; bounce: a little warmer
@@ -189,7 +101,7 @@ vec3 hdModelLight(vec3 normal, vec3 up, float occlusion, float sun) {
     if (hdSunDirection.w > 0.5) {
         direct = hdSunColour.rgb * max(dot(normal, hdSunDirection.xyz), 0.0) * sun;
     }
-    return fill * occlusion + direct;
+    return fill + direct;
 }
 
 // The point lights' highlights (HD_LIGHTS) on a surface with [normal] at [viewPos]: Phong, [gloss] wide,
@@ -216,67 +128,22 @@ vec3 hdPointHighlights(vec3 viewPos, vec3 normal, float gloss) {
 
 // [color] (the game's colour, lit as the game lights it) relit by the lighting model: the game's light
 // is taken as the model's light on the smooth [normal] in full sun, and replaced, per colour channel,
-// by the model's light on the material's mapped normal with the shadow, the occlusion map and a
-// highlight from the roughness map; emission is added unlit. A zero [normal] keeps the old path.
-vec4 hdLightModel(int slot, vec4 color, vec2 uv, vec3 viewPos, vec3 normal) {
+// by the model's light with the shadow. A zero [normal] keeps the old path.
+vec4 hdLightModel(vec4 color, vec3 viewPos, vec3 normal) {
     float normalLength = length(normal);
-    if (normalLength < 0.0001) return hdApplyShadow(hdApplyMaterial(slot, color, uv, viewPos), viewPos, normal);
-    vec3 n0 = normal / normalLength;
-    if (dot(n0, -viewPos) < 0.0) n0 = -n0;
+    if (normalLength < 0.0001) return hdApplyShadow(color, viewPos, normal);
+    vec3 n = normal / normalLength;
+    if (dot(n, -viewPos) < 0.0) n = -n;
     // the world's up (the game's y points down) in eye space
     vec3 up = normalize(-vec3(hdViewToWorld[0].y, hdViewToWorld[1].y, hdViewToWorld[2].y));
-    vec3 n = n0;
-    float occlusion = 1.0;
-    float roughness = 1.0;
-    float strength = 0.0;
-    bool mapped = hdHasMaps(slot);
-    float layer = mapped ? hdMapA[slot].x : 0.0;
-    if (mapped) {
-        if (hdMapB[slot].x > 0.5) {
-            // the tangent frame around the smooth normal, so the relief follows the model's shading
-            mat3 frame = hdTangentFrame(viewPos, uv);
-            vec3 t = normalize(frame[0] - n0 * dot(frame[0], n0));
-            vec3 b = normalize(frame[1] - n0 * dot(frame[1], n0) - t * dot(frame[1], t));
-            if (dot(cross(t, b), n0) < 0.0) b = -b;
-            vec2 xy = texture(uHdNormalMaps, vec3(uv, layer)).xy * 2.0 - 1.0;
-            n = normalize(mat3(t, b, n0) * vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0))));
-        }
-        if (hdMapB[slot].y > 0.5) {
-            vec4 orm = texture(uHdOrmMaps, vec3(uv, layer));
-            occlusion = mix(1.0, orm.r, 0.45);
-            roughness = orm.g;
-        }
-        strength = hdMapA[slot].y;
-    }
     float sun = 1.0;
     if (hdOn(HD_SHADOWS) && hdSunDirection.w > 0.5) sun = hdShadow(viewPos);
-    vec3 reference = hdModelLight(n0, up, 1.0, 1.0);
-    vec3 light = hdModelLight(n, up, occlusion, sun);
-    // per channel: the model's light over its own light on the smooth normal in full sun, so where
-    // nothing differs (no relief, no shadow, no occlusion) the game's colour is kept exactly
-    // 1.08: shadow and occlusion now take light away where the game's flat light did not; the scene
-    // keeps its overall brightness
+    vec3 reference = hdModelLight(n, up, 1.0);
+    vec3 light = hdModelLight(n, up, sun);
+    // 1.08: the shadow now takes light away where the game's flat light did not; the scene keeps its
+    // overall brightness
     vec3 ratio = clamp(light / max(reference, vec3(0.05)) * 1.08, vec3(0.2), vec3(2.2));
-    vec3 rgb = hdScaleLight(color.rgb, ratio);
-    // point lights: the game added them on the smooth normal (hdAddPointLights); the difference on the
-    // mapped normal is added here, so the relief catches torchlight too
-    if (hdOn(HD_LIGHTS) && hdLightInfo.x > 0 && mapped) {
-        rgb += color.rgb * (hdPointLights(viewPos, n) - hdPointLights(viewPos, n0)) * 0.5;
-    }
-    float gloss = mix(80.0, 4.0, roughness);
-    if (strength > 0.0) {
-        vec3 view = normalize(-viewPos);
-        if (hdSunDirection.w > 0.5) {
-            vec3 reflected = reflect(-hdSunDirection.xyz, n);
-            rgb = hdAddHighlight(rgb, hdSunColour.rgb * pow(max(dot(view, reflected), 0.0), gloss) * (1.0 - roughness) * strength * sun);
-        }
-        rgb = hdAddHighlight(rgb, hdPointHighlights(viewPos, n, gloss) * (1.0 - roughness) * strength * 0.6);
-    }
-    if (mapped && hdMapB[slot].z > 0.5) {
-        vec4 orm = texture(uHdOrmMaps, vec3(uv, layer));
-        rgb += hdColour(texture(uHdEmissiveMaps, vec3(uv, hdMapB[slot].w))).rgb * orm.b * hdMapA[slot].z;
-    }
-    return vec4(rgb, color.a);
+    return vec4(hdScaleLight(color.rgb, ratio), color.a);
 }
 
 // The debug panel's overlays (hdDebug.x) on a 3D-view fragment. [texture] identifies the texture for
@@ -399,7 +266,7 @@ float hdCaustics(vec2 p, float t) {
 #define HD_WATER_MIRROR_SHARE 0.5
 
 int hdWaterType(int slot) {
-    return slot >= 0 ? int(hdMapD[slot].w + 0.5) : 0;
+    return slot >= 0 ? int(hdMapExtra[slot].w + 0.5) : 0;
 }
 
 // World uvs: a repeat every [tiles] tiles (512 units) of the world position

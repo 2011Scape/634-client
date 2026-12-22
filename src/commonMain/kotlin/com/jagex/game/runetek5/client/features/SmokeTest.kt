@@ -944,6 +944,9 @@ object SmokeTest {
 	 */
 	private val SCENES: String = lang.getProperty("client.test.scenes", "")
 
+	/** client.test.sceneExtras=false: the listed scenes alone, without the reload, relog and loc change. */
+	private val SCENE_EXTRAS: Boolean = lang.getProperty("client.test.sceneExtras", "true") != "false"
+
 	/**
 	 * client.test.soak=M: a memory soak run instead of the checks, for M minutes. The player visits
 	 * DEFAULT_SCENES' positions in turn (::tele, an admin account), walks a few tiles there while the
@@ -1064,7 +1067,7 @@ object SmokeTest {
 	private val CYCLE_SWITCHES: Array<String> = arrayOf(
 		"tonemap=aces", "dither=on", "anisotropy=16", "mipmaps=on", "fog=on", "fade=on", "ambientOcclusion=on",
 		"pixelLighting=on", "shadows=4096", "lights=on", "lightGrid=on", "terrainBlend=on", "water=2", "foliage=on", "sky=on",
-		"softParticles=on", "fxaa=on", "bloom=on", "colourGrading=on", "materials=on", "textureReplacements=on", "particles=on", "preset=ultra",
+		"softParticles=on", "fxaa=on", "bloom=on", "colourGrading=on", "materials=on", "sharperTextures=on", "particles=on", "preset=ultra",
 	)
 
 	private var cycleDone: Boolean = false
@@ -2218,20 +2221,22 @@ object SmokeTest {
 	private fun scenes(player: PlayerEntity) {
 		if (sceneList == null) {
 			val parsed: Array<String> = (if (SCENES == "default") DEFAULT_SCENES else SCENES).javaSplit(";")
-			val list: Array<String?> = arrayOfNulls(parsed.size + 3)
+			val list: Array<String?> = arrayOfNulls(if (SCENE_EXTRAS) parsed.size + 3 else parsed.size)
 			for (i in 0 until parsed.size) {
 				list[i] = parsed[i].javaTrim()
 			}
-			// the first scene again, after a map reload (away and back) and after a relog
-			list[parsed.size] = "reload" + list[0]
-			list[parsed.size + 1] = "relog" + list[0]
-			// then a loc taken out of the scene, as a server's loc packet would (LocAction.replaceLoc)
-			list[parsed.size + 2] = "locchange" + list[0]
+			if (SCENE_EXTRAS) {
+				// the first scene again, after a map reload (away and back) and after a relog
+				list[parsed.size] = "reload" + list[0]
+				list[parsed.size + 1] = "relog" + list[0]
+				// then a loc taken out of the scene, as a server's loc packet would (LocAction.replaceLoc)
+				list[parsed.size + 2] = "locchange" + list[0]
+			}
 			sceneList = list
 			// the zoom extra on: a scene's zoom value (the outfits' close-ups) needs it, and at 0 it
 			// leaves the view as it was
 			ClientFeatures.ZOOM = true
-			println("SMOKE scenes: " + parsed.size + " positions, then a map reload and a relog")
+			println("SMOKE scenes: " + parsed.size + " positions" + (if (SCENE_EXTRAS) ", then a map reload and a relog" else ""))
 		}
 		val list: Array<String?> = sceneList!!
 		if (sceneIndex >= list.size) {
@@ -2824,19 +2829,21 @@ object SmokeTest {
 	private var openToolkit: Int = -1
 
 	private fun findText() {
-		if (FIND_TEXT.startsWith("textures:")) {
+		if (FIND_TEXT.startsWith("textures:") || FIND_TEXT.startsWith("textures256:")) {
 			// writes every cache texture (or those listed, comma-separated) as build/textures/<id>.png at
-			// 128x128 as the toolkits make them, with its metrics on a line each: 634HD's material maps
-			// are derived from these (tools/make_material_maps.py)
+			// 128x128 as the toolkits make them, with its metrics on a line each; textures256: draws them at
+			// 256x256 instead, into build/textures256 (HdMaterialProvider.SHARPER was chosen by comparing the two)
+			val wantedSize: Int = if (FIND_TEXT.startsWith("textures256:")) 256 else 0
+			val folder: String = if (wantedSize != 0) "build/textures256" else "build/textures"
 			val provider = ClientState.activeToolkit!!.materialProvider!!
-			val wanted: String = FIND_TEXT.substring(9)
+			val wanted: String = FIND_TEXT.substring(FIND_TEXT.indexOf(':') + 1)
 			var written: Int = 0
-			io.File("build/textures").mkdirs()
+			io.File(folder).mkdirs()
 			for (id in 0 until provider.textureCount()) {
 				if (wanted.isNotEmpty() && ("," + wanted + ",").indexOf("," + id + ",") < 0) continue
 				val metrics = try { provider.getMetrics(id) } catch (ex: Exception) { null } ?: continue
 				if (!provider.textureAvailable(id)) continue
-				val size: Int = if (metrics.isSmall) 64 else 128
+				val size: Int = if (wantedSize != 0) wantedSize else if (metrics.isSmall) 64 else 128
 				val pixels: IntArray = provider.getPixels(false, id, 0.7f, size, size) ?: continue
 				val image: BufferedImage = BufferedImage(size, size, awt.image.BUFFERED_IMAGE_TYPE_INT_RGB)
 				for (y in 0 until size) {
@@ -2844,8 +2851,8 @@ object SmokeTest {
 						image.setRGB(x, y, pixels[y * size + x])
 					}
 				}
-				writePng(image, io.File("build/textures/" + id + ".png"))
-				println("SMOKE TEXTURE " + id + " size " + size + " effect " + metrics.effectType + " param " + metrics.effectParam1 + " combiner " + metrics.effectCombiner + " op " + metrics.combineMode + " scroll " + metrics.speedU + "," + metrics.speedV + " hdr " + metrics.hdr)
+				writePng(image, io.File(folder + "/" + id + ".png"))
+				println("SMOKE TEXTURE " + id + " size " + size + " effect " + metrics.effectType + " param " + metrics.effectParam1 + " combiner " + metrics.effectCombiner + " op " + metrics.combineMode + " scroll " + metrics.speedU + "," + metrics.speedV + " hdr " + metrics.hdr + " transposed " + metrics.transposed)
 				written++
 			}
 			println("SMOKE PASS " + written + " textures")

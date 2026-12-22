@@ -97,19 +97,13 @@ object HdShaders {
         if (maps != org.lwjgl.opengl.GL33C.GL_INVALID_INDEX) {
             org.lwjgl.opengl.GL33C.glUniformBlockBinding(program.id, maps, com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.BINDING)
         }
-        val flow = org.lwjgl.opengl.GL33C.glGetUniformBlockIndex(program.id, "HdMaterialFlow")
-        if (flow != org.lwjgl.opengl.GL33C.GL_INVALID_INDEX) {
-            org.lwjgl.opengl.GL33C.glUniformBlockBinding(program.id, flow, com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.BINDING_FLOW)
-        }
         val water = org.lwjgl.opengl.GL33C.glGetUniformBlockIndex(program.id, "HdWaterTypes")
         if (water != org.lwjgl.opengl.GL33C.GL_INVALID_INDEX) {
             org.lwjgl.opengl.GL33C.glUniformBlockBinding(program.id, water, com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.BINDING_WATER)
         }
-        val mapNames = arrayOf("uHdNormalMaps", "uHdOrmMaps", "uHdEmissiveMaps", "uHdFlowMaps")
+        val mapNames = arrayOf("uHdGlowMaps", "uHdFlowMaps")
         val mapUnits = intArrayOf(
-            com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.UNIT_NORMAL,
-            com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.UNIT_ORM,
-            com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.UNIT_EMISSIVE,
+            com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.UNIT_GLOW,
             com.jagex.game.runetek5.graphics.hd.scene.HdMaterialMaps.UNIT_FLOW,
         )
         for (i in mapNames.indices) {
