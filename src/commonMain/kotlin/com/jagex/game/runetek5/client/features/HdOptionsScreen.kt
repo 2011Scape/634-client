@@ -107,8 +107,8 @@ object HdOptionsScreen {
 			Row("sky", "Sky", ONOFF), Row("dayNight", "Day and night", arrayOf("off", "realtime", "10", "30", "60")), Row("fog", "Fog", ONOFF), Row("fade", "Fade-in at distance", ONOFF),
 		),
 		arrayOf(
-			Row("terrainBlend", "Ground blending", ONOFF), Row("worldTextures", "World textures", ONOFF), Row("textureReplacements", "Fresh textures", ONOFF),
-			Row("materials", "Material maps", ONOFF), Row("water", "Water", arrayOf("0", "1", "2")), Row("reflections", "Reflections", ONOFF),
+			Row("terrainBlend", "Ground blending", ONOFF), Row("worldTextures", "World textures", ONOFF), Row("sharperTextures", "Sharper textures", ONOFF),
+			Row("materials", "Flowing lava", ONOFF), Row("water", "Water", arrayOf("0", "1", "2")), Row("reflections", "Reflections", ONOFF),
 			Row("caustics", "Caustics", ONOFF), Row("foliage", "Foliage sway", ONOFF), Row("grassDisplacement", "Grass bends", ONOFF),
 		),
 		arrayOf(

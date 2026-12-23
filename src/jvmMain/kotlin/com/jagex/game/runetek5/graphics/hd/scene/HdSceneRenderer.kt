@@ -339,8 +339,6 @@ class HdSceneRenderer(private val toolkit: HdToolkit) {
 
     fun build() {
         clear()
-        // the fresh textures' array holds what the regions so far used: start it afresh before it is full
-        if (materials.fineFilling()) materials.reset()
         queueList(Scene.stringStack, -1)
         queueList(Scene.aClass3_Sub1Array129, -1)
         built = true
@@ -655,7 +653,7 @@ class HdSceneRenderer(private val toolkit: HdToolkit) {
      * Every chunk of the retained scene with [program] (ao_bake.vert), which is in use: each object
      * placed by the model matrix it was captured with, whether the client drew it this frame or not.
      */
-    /** The textures changed (fresh textures on or off): the material slots are made again. */
+    /** The textures changed (sharper textures on or off): the material slots are made again. */
     fun resetMaterials() {
         materials.reset()
     }

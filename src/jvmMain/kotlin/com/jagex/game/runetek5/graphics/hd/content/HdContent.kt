@@ -4,7 +4,7 @@
  *
  *   lights.json            point lights on objects, NPCs, spot animations, projectiles
  *   environments.json      per-area sun, ambient, fog, sky, colour grading, water tint
- *   materials.json         extra maps (normal, ORM, height, emissive) per texture
+ *   materials.json         flowing and unlit textures, water types, and 634HD's own materials
  *   model_overrides.json   materials, wind and shadows per model, object, face colour or area
  *   foliage.json           objects that sway in the wind
  *
@@ -83,16 +83,12 @@ class HdContent {
     class MaterialDef(val texture: Int, val line: Int) {
         /** A material of 634HD's own (texture CUSTOM_MATERIALS and up): its colour map, in its folder. */
         var albedo: String? = null
-        var normal: String? = null
-        var orm: String? = null
-        var height: String? = null
-        var emissive: String? = null
+        /** The light an unlit material gives off (lava): colour, and how much of it shows in alpha. */
+        var glow: String? = null
+        var glowStrength: Float = 1.0f
         /** Extra scroll in uv per second, on top of the game's own. */
         var scrollU: Float = 0.0f
         var scrollV: Float = 0.0f
-        var specular: Float = 0.5f
-        var emissiveStrength: Float = 1.0f
-        var parallax: Float = 0.04f
         /**
          * The flowing texture (the fire cape and lava): a map in the shared materials/flow/ folder,
          * sampled at the uv slid once per flowDurationU/V seconds, moves the uv by flowStrength times
@@ -479,17 +475,12 @@ class HdContent {
     private fun parseMaterial(o: Json.Obj): MaterialDef {
         val m = MaterialDef((o["texture"] as Json.Num).value.toInt(), o.line)
         m.albedo = str(o["albedo"])
-        m.normal = str(o["normal"])
-        m.orm = str(o["orm"])
-        m.height = str(o["height"])
-        m.emissive = str(o["emissive"])
+        m.glow = str(o["glow"])
+        m.glowStrength = num(o["glowStrength"], 1.0f)
         (o["uvScroll"] as? Json.Arr)?.let {
             m.scrollU = (it.items[0] as Json.Num).value.toFloat()
             m.scrollV = (it.items[1] as Json.Num).value.toFloat()
         }
-        m.specular = num(o["specular"], 0.5f)
-        m.emissiveStrength = num(o["emissiveStrength"], 1.0f)
-        m.parallax = num(o["parallax"], 0.04f)
         m.flowMap = str(o["flowMap"])
         m.flowStrength = num(o["flowStrength"], 0.0f)
         (o["flowDuration"] as? Json.Arr)?.let {

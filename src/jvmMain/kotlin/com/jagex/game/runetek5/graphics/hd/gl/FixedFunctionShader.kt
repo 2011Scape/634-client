@@ -119,7 +119,7 @@ class FfFragmentUniformLocations(gl: WebGL2RenderingContext, program: WebGLProgr
     val hdBlobWater: WebGLUniformLocation? = gl.getUniformLocation(program, "uHdBlobWater")
     // 634HD: the viewport the water's reflection is for (HD_REFLECTIONS)
     val hdReflection: WebGLUniformLocation? = gl.getUniformLocation(program, "uHdReflection")
-    // 634HD: the slot of the texture's material maps (HD_MATERIALS)
+    // 634HD: the slot of the texture's material (HD_MATERIALS)
     val hdMapSlot: WebGLUniformLocation? = gl.getUniformLocation(program, "uHdMapSlot")
     // 634HD: the texture id, for the debug panel's texture overlay
     val hdTexture: WebGLUniformLocation? = gl.getUniformLocation(program, "uHdTexture")

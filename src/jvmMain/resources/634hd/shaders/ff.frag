@@ -40,7 +40,7 @@ uniform int uHdWater;
 uniform int uHdGround;
 // 1 while the game's underwater pass draws (the riverbed): caustics there (HD_CAUSTICS)
 uniform int uHdUnderwater;
-// the slot of the texture's 634HD maps (HD_MATERIALS), -1 without
+// the slot of the texture's material (HD_MATERIALS), -1 without
 uniform int uHdMapSlot;
 // the 634 texture id of unit 0 (the debug panel's texture overlay), -1 for none
 uniform int uHdTexture;
@@ -301,8 +301,7 @@ void main() {
 #endif
     vec4 color = gPrimary;
     gUv0 = vTexCoord0.xy;
-    // the flow (a flowing material) before the parallax, so the albedo and the maps agree
-    if (mapped) gUv0 = hdParallaxUv(uHdMapSlot, hdFlowUv(uHdMapSlot, gUv0), FF_VIEW_POS);
+    if (mapped) gUv0 = hdFlowUv(uHdMapSlot, gUv0);
     for (int i = 0; i < 3; i++) {
         if (uUseTexture[i]) color = combineStage(i, sampleUnit(i), color);
     }
@@ -361,16 +360,14 @@ void main() {
     }
     bool modelled = !unlit && hdOn(HD_LIGHTING_MODEL) && length(FF_NORMAL) > 0.0001;
     if (surface) {
-        // the water surface is done: no material maps (texture 638's), light, shadow or occlusion on top
+        // the water surface is done: no light, shadow or occlusion on top
     } else if (unlit) {
         // shown as the game shows it whatever the tonemap, like the water below (through AgX the lava
         // went a washed peach)
-        color = hdUnlitMaterial(uHdMapSlot, color, gUv0);
+        color = hdGlow(uHdMapSlot, color, gUv0);
         if (hdOn(HD_LINEAR)) color.rgb = hdTonemapInverse(hdToSrgb(color.rgb));
     } else if (modelled) {
-        color = hdLightModel(mapped ? uHdMapSlot : -1, color, gUv0, FF_VIEW_POS, FF_NORMAL);
-    } else if (mapped) {
-        color = hdApplyMaterial(uHdMapSlot, color, gUv0, FF_VIEW_POS);
+        color = hdLightModel(color, FF_VIEW_POS, FF_NORMAL);
     }
     if (uHdUnderwater != 0 && hdOn(HD_CAUSTICS)) {
         vec3 world = (hdViewToWorld * vec4(FF_VIEW_POS, 1.0)).xyz;
