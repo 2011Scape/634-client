@@ -81,6 +81,7 @@ object OverlayLayout {
 
 	/** The game screen's parts, from Void's interface_types.toml: the chat box and the tabs' content, fixed (548) and resizable (746). */
 	private const val FIXED_ROOT: Int = 548
+	private const val RESIZABLE_ROOT: Int = 746
 	private const val FIXED_CHAT: Int = 191
 	private const val RESIZABLE_CHAT: Int = 68
 	private const val FIXED_SIDE: Int = 206
@@ -456,7 +457,8 @@ object OverlayLayout {
 	}
 
 	private fun component(root: Int, index: Int, out: IntArray): Boolean {
-		if (root < 0) {
+		// the indices are the game frames' own: another root (the orb of oculus' 475) has none of these parts
+		if (root != FIXED_ROOT && root != RESIZABLE_ROOT) {
 			return false
 		}
 		val component: Component = Interface.getComponent((root shl 16) or index) ?: return false
