@@ -42,7 +42,9 @@ fun main() {
             }
             com.jagex.game.runetek5.client.features.preloadSmokeReferences(lang.getProperty("client.test.reference")!!)
         }
-        client.main(arrayOf("3594", "3594", "0", "live", "english", "game0"))
+        // The world id shown on the friends list; friends with the server's own world.id count as on this world.
+        val world: String = lang.getProperty("client.world")?.toIntOrNull()?.toString() ?: "1"
+        client.main(arrayOf(world, world, "0", "live", "english", "game0"))
         val frame = GameShell.engineFrame
         if (frame != null) {
             (document.getElementById("client") ?: document.body!!).appendChild(frame.element)
