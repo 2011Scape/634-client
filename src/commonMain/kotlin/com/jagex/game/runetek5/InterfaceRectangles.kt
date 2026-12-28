@@ -43,6 +43,22 @@ object InterfaceRectangles {
 		OrthoMode.markOrthoTilesDirty(x, x + width, y, height + y)
 	}
 
+	/**
+	 * Not part of the original client: the game view is drawn every frame, over any other part of the root that lies on it
+	 * (the orb of oculus' help window, on the fixed screen with the software toolkit, where parts are otherwise drawn only
+	 * when they change). Marks every part on the view to be drawn again next frame. Unlike [inboundsComponentToTop] this
+	 * reads all the rectangles, as last frame left them: the view is drawn before the parts above it are counted.
+	 */
+	@JvmStatic
+	fun overlappingToTop(x: Int, width: Int, y: Int, height: Int) {
+		for (i in 0 until 100) {
+			val rectangle: Rectangle = INTERFACE_BG_COMPONENTS[i]!!
+			if (rectangle.width + rectangle.x > x && rectangle.x < width + x && rectangle.y + rectangle.height > y && rectangle.y < y + height) {
+				IS_COMPONENT_ON_TOP[i] = true
+			}
+		}
+	}
+
 	@OriginalMember(owner = "client!dj", name = "a", descriptor = "(IIZII)V")
 	@JvmStatic
 	fun markRectanglesForFlip(@OriginalArg(0) width: Int, @OriginalArg(1) y: Int, @OriginalArg(3) x: Int, @OriginalArg(4) height: Int) {

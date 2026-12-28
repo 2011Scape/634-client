@@ -163,6 +163,7 @@ object InterfaceComponentDraw {
 									ClientState.activeToolkit!!.KA(clippingLeft, clippingTop, clippingRight, clippingBottom)
 								}
 								InterfaceRectangles.IS_COMPONENT_ON_TOP[componentReference] = true
+								InterfaceRectangles.overlappingToTop(startX, component.width, startY, component.height) // Not part of the original client: see overlappingToTop.
 								continue
 							}
 							if (Component.CONTENT_TYPE_MINIMAP == component.contentType) {
