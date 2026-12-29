@@ -22,6 +22,17 @@ class HdShadersTest {
 	}
 
 	@Test
+	fun immediateShaderHonoursMaterialScopeBeforeDiscardingVertexColour() {
+		val shader = HdShaders.expand("ff.frag", HashSet()) { name ->
+			HdShaders::class.java.getResourceAsStream("/634hd/shaders/$name")!!.use { String(it.readBytes(), Charsets.UTF_8) }
+		}
+		val scope = shader.indexOf("hdMapsForDraw(uHdMapSlot, uHdGround != 0)")
+		val unlit = shader.indexOf("bool unlit = mapped && hdUnlit(uHdMapSlot)")
+		kotlin.test.assertTrue(scope >= 0 && unlit > scope)
+		kotlin.test.assertTrue(shader.contains("return ground || hdMapGlow[slot].z < 0.5;"))
+	}
+
+	@Test
 	fun crlfFilesExpandLikeLfOnes() {
 		val crlf: Map<String, String> = lf.mapValues { it.value.replace("\n", "\r\n") }
 		val text: String = expand(crlf)

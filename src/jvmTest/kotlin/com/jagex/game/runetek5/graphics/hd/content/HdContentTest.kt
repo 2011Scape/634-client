@@ -2,6 +2,7 @@ package com.jagex.game.runetek5.graphics.hd.content
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -86,6 +87,22 @@ class HdContentTest {
         assertEquals(2, warnings.size)
         assertTrue(warnings[0].contains("heightFog"), warnings[0])
         assertTrue(warnings[1].contains("start"), warnings[1])
+    }
+
+    @Test
+    fun sharedLavaMaterialKeepsGroundEffectsAndOriginalProjectileTint() {
+        val content = HdContent()
+        content.loadAll()
+        assertTrue(content.warnings.none { it.contains("materials.json") }, content.warnings.toString())
+        val lava = content.materials.getValue(110)
+        assertTrue(lava.preserveModelColour)
+        assertTrue(lava.unlit)
+        assertEquals("glow.png", lava.glow)
+        assertEquals(2.5f, lava.glowStrength)
+        assertTrue(lava.flowMap != null)
+        val cape = content.materials.getValue(40)
+        assertTrue(cape.unlit)
+        assertFalse(cape.preserveModelColour)
     }
 
     @Test
