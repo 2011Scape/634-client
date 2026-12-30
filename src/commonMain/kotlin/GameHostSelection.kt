@@ -5,8 +5,10 @@ import org.openrs2.deob.annotation.OriginalArg
 import org.openrs2.deob.annotation.OriginalMember
 import org.openrs2.deob.annotation.Pc
 import com.jagex.game.runetek5.client.ServerEnvironment
+import com.jagex.game.runetek5.client.features.ClientFeatures
 import com.jagex.game.runetek5.network.packet.TcpPacket
 import com.jagex.game.runetek5.network.WorldConnection
+import com.jagex.game.runetek5.network.world.WorldAddress
 import com.jagex.game.runetek5.ModeWhere
 import com.jagex.game.runetek5.statics.BrowserJavaScript
 import com.jagex.game.runetek5.client.GameShell
@@ -22,7 +24,10 @@ object GameHostSelection {
 			TcpPacket.CURRENT_REQUEST = WorldConnectionInfo()
 			TcpPacket.CURRENT_REQUEST!!.worldId = worldId
 			TcpPacket.CURRENT_REQUEST!!.host = host
-			if (ServerEnvironment.LIVE !== ModeWhere.WTRC) {
+			if (ClientFeatures.LOBBY) {
+				// Not part of the original client: a Void lobby gives each world's host and port.
+				WorldAddress.apply(TcpPacket.CURRENT_REQUEST!!, host, WorldConnection.aClass255_3!!)
+			} else if (ServerEnvironment.LIVE !== ModeWhere.WTRC) {
 				TcpPacket.CURRENT_REQUEST!!.primaryPort = TcpPacket.CURRENT_REQUEST!!.worldId + 50000
 				TcpPacket.CURRENT_REQUEST!!.secondaryPort = TcpPacket.CURRENT_REQUEST!!.worldId + 40000
 			}

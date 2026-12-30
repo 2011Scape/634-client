@@ -1,6 +1,8 @@
 package com.jagex.game.runetek5.network
 
 import org.openrs2.deob.annotation.OriginalMember
+import com.jagex.game.runetek5.client.features.ClientFeatures
+import com.jagex.game.runetek5.network.world.WorldAddress
 import com.jagex.game.runetek5.network.world.WorldDescriptor
 import com.jagex.game.runetek5.WorldConnectionInfo
 import com.jagex.game.runetek5.WorldListSorter
@@ -53,7 +55,10 @@ object WorldConnection {
 				@Pc(25) val gameWorld: WorldDescriptor? = WorldConnection.WORLD_DESCRIPTORS_BYID[WorldListSorter.pingWorldIndex]
 				if (gameWorld != null && gameWorld.ping == -1) {
 					if (WorldListSorter.aClass2_Sub36_2 == null) {
-						WorldListSorter.aClass2_Sub36_2 = PingWorker.aClass262_1!!.requestPing(gameWorld.activity)
+						// Not part of the original client: a Void lobby's address may have a port, or be empty for
+						// the host the client was launched with. (activity holds the host, address the activity.)
+						val host: String? = if (ClientFeatures.LOBBY) WorldAddress.host(gameWorld.activity).ifEmpty { WorldConnection.aClass255_3!!.host } else gameWorld.activity
+						WorldListSorter.aClass2_Sub36_2 = PingWorker.aClass262_1!!.requestPing(host)
 					}
 					@Pc(50) val ping: Int = WorldListSorter.aClass2_Sub36_2!!.ping
 					if (ping == -1) {

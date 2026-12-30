@@ -339,6 +339,8 @@ object Static701 {
 						if (WorldConnection.aClass255_4!!.worldId == 65535) {
 							WorldConnection.aClass255_4!!.worldId = -1
 						}
+						// Not part of the original client: from a Void lobby this may be host:port. It stays whole,
+						// because GameHostSelection.setGameHost, its only reader, works out the host and ports.
 						WorldConnection.aClass255_4!!.host = bitPacket3.readJagString()
 						if (ModeWhere.WTRC !== ServerEnvironment.LIVE) {
 							WorldConnection.aClass255_4!!.primaryPort = WorldConnection.aClass255_4!!.worldId + 50000

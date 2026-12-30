@@ -27,9 +27,9 @@ actual open class Socket actual constructor(host: String?, port: Int) {
     private var closed = false
     private var error: IOException? = null
 
-    // The relay's address: the page's CONFIG.url, else a relay on this computer
-    // (README: websockify, or tools/relay.mjs, from ws://localhost:8081 to the server).
-    private val ws: WebSocket = WebSocket(relayUrl())
+    // The relay's address: the page's CONFIG.relays entry for this server, else its CONFIG.url, else a
+    // relay on this computer (README: websockify, or tools/relay.mjs, from ws://localhost:8081 to the server).
+    private val ws: WebSocket = WebSocket(relayUrl(host, port))
     private val outQueue = mutableListOf<ByteArray>()
     private val inChunks = ArrayDeque<Int8Array>()
     private var inChunkOffset = 0
@@ -159,12 +159,19 @@ actual open class Socket actual constructor(host: String?, port: Int) {
 }
 
 
-/* The WebSocket relay to connect through: window.CONFIG.url when the page sets it. */
-internal fun relayUrl(): String {
-    val config = window.asDynamic().CONFIG
-    val url = if (config != null && config != undefined) config.url else null
-    return if (url != null && url != undefined) url as String else "ws://localhost:8081/proxy"
+/*
+ * The WebSocket relay to reach host:port through. A relay leads to one server, so a page whose lobby
+ * lists several worlds gives one for each in window.CONFIG.relays, keyed by "host:port"; a server
+ * without an entry is reached through window.CONFIG.url when the page sets it.
+ */
+internal fun relayUrl(host: String?, port: Int): String {
+    val config: dynamic = window.asDynamic().CONFIG ?: return DEFAULT_RELAY
+    val relays: dynamic = config.relays
+    val relay: dynamic = if (relays != null) relays["$host:$port"] else null
+    return (relay ?: config.url ?: DEFAULT_RELAY) as String
 }
+
+private const val DEFAULT_RELAY: String = "ws://localhost:8081/proxy"
 
 /*
  * The relay connections still open. A browser may keep a page it has left in its back/forward

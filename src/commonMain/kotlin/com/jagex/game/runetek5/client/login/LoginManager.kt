@@ -195,9 +195,9 @@ object LoginManager {
 	@JvmStatic
 	fun lobbyLogin(@OriginalArg(0) string: String?, @OriginalArg(1) string2: String?) {
 		LoginManager.anInt6172 = -1
-		// Not part of the original client, which logs in to the lobby (1); Void has no lobby, so with
-		// client.server=void the client logs in to the game world (2).
-		LoginManager.lobbyStage = if (ClientFeatures.VOID) 2 else 1
+		// Not part of the original client, which logs in to the lobby (1); a Void server may have no lobby,
+		// so with client.server=void the client logs in to the game world (2) unless client.lobby is on.
+		LoginManager.lobbyStage = if (ClientFeatures.VOID && !ClientFeatures.LOBBY) 2 else 1
 		LoginManager.initializeLogin(string, false, string2)
 	}
 
@@ -216,8 +216,9 @@ object LoginManager {
 			LoginManager.lobbyLoginResponse = response
 		} else if (LoginManager.lobbyStage == 2) {
 			// Not part of the original client, which set only the world code here. The login screen
-			// reads the lobby code, so with the lobby skipped (client.server=void) it would never show the reply.
-			if (ClientFeatures.VOID) {
+			// reads the lobby code, so with the lobby skipped (client.server=void without client.lobby) it
+			// would never show the reply.
+			if (ClientFeatures.VOID && !ClientFeatures.LOBBY) {
 				LoginManager.lobbyLoginResponse = response
 			}
 			LoginManager.worldLoginResponse = response
