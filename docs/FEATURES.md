@@ -89,7 +89,8 @@ the display's animation frames (`requestAnimationFrame`) and at most 4 game tick
 frame; and the render distance is always 1 (a page has too little memory and time per frame for a
 longer view; `client.renderDistance` is ignored with a console message). It takes the same switches from its page address,
 `http://localhost:8080/?client.msaa=4&client.zoom=false` (a switch without a value is true,
-`?client.smaa`), or from a hosted page's `window.CONFIG`. It has the Java software toolkit (0), its
+`?client.smaa`), or from a hosted page's `window.CONFIG`. `client.world` (default 1) is the world id,
+which should match the server's `world.id`; the relay picks the port, so the id does not affect it. It has the Java software toolkit (0), its
 browser version of the native software toolkit (2), and the Java OpenGL toolkit (1) on a WebGL 2
 emulator; the native toolkits need libraries a browser cannot load. Every extra works there,
 SMAA included (its shaders are translated to GLSL ES 3.00). A feature that draws should be tried on
