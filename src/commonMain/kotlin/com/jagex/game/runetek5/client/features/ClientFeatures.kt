@@ -101,7 +101,7 @@ object ClientFeatures {
 
 	/**
 	 * The server the client talks to: `void` (the default) for a Void server, or `jagex`
-	 * for the protocol the 2010 client spoke. Void has no lobby, sends the area sound packets 5 and
+	 * for the protocol the 2010 client spoke. Void sends the area sound packets 5 and
 	 * 66 in a longer form, and its scripts use three instructions and more client variables than
 	 * the 2010 cache; with `jagex` none of that applies.
 	 */
@@ -111,6 +111,14 @@ object ClientFeatures {
 	/** Whether the client talks to a Void server. */
 	@JvmField
 	val VOID: Boolean = "void" == SERVER
+
+	/**
+	 * client.lobby: log in to a Void server's lobby and choose the world there. Off, the client logs
+	 * straight in to the game world, which suits a Void server without a lobby; with `client.server=jagex`
+	 * it always logs in through the lobby, as the 2010 client did, and this is false.
+	 */
+	@JvmField
+	val LOBBY: Boolean = VOID && lang.getBoolean("client.lobby")
 
 	/** The size of each server packet, by opcode, where it differs from the client's own; -3 means none. */
 	private val PACKET_SIZES: IntArray = packetSizes(lang.getProperty("client.packets"))

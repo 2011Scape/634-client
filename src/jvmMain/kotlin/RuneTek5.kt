@@ -29,6 +29,8 @@ import java.util.regex.Pattern
  * --login-modulus <hex>       the login RSA modulus
  * --js5-modulus <hex>         the file server RSA modulus
  * --server <void|jagex>       the server's protocol: Void's (default) or the 2010 client's
+ * --lobby, --skip-lobby       log in to the server's lobby and choose a world there, or straight in to the
+ *                             game (default skip); a Void server needs lobby support for it
  * --packets <file>            server packet sizes to override, one <opcode>=<size> per line
  * --world <id>                the world id (default 1)
  * --lang <english|german>     the language (default english)
@@ -93,6 +95,8 @@ object RuneTek5 {
                 "--address" -> System.setProperty("client.address", value(args, ++i, arg))
                 "--port" -> System.setProperty("client.port", Integer.toString(Integer.parseInt(value(args, ++i, arg))))
                 "--server" -> System.setProperty("client.server", value(args, ++i, arg))
+                "--lobby" -> System.setProperty("client.lobby", "true")
+                "--skip-lobby" -> System.setProperty("client.lobby", "false")
                 "--packets" -> System.setProperty("client.packets", path(value(args, ++i, arg)).toString())
                 "--world" -> world = Integer.toString(Integer.parseInt(value(args, ++i, arg)))
                 "--lang" -> lang = value(args, ++i, arg)
@@ -310,7 +314,7 @@ object RuneTek5 {
     private fun usage() {
         System.err.println("""
             usage: RuneTek5 [--address host] [--port port] [--keys game.properties]
-                            [--login-modulus hex] [--js5-modulus hex] [--require-keys] [--server void|jagex] [--packets file]
+                            [--login-modulus hex] [--js5-modulus hex] [--require-keys] [--server void|jagex] [--lobby|--skip-lobby] [--packets file]
                             [--world id] [--lang english|german]
                             [--debug] [--[no-]zoom] [--render-distance x] [--fps n] [--scale x] [--msaa n] [--smaa] [--render-scale x] [--no-a2c] [--toolkit hd|opengl|java] [--plugins dir] [--no-plugins] [--prices url|none] [--[no-]console] [--[no-]shift-drop] [--dev] [--dev-commands]""".trimIndent())
     }

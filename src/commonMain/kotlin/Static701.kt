@@ -1,3 +1,4 @@
+import com.jagex.game.runetek5.client.features.ClientFeatures
 import com.jagex.game.runetek5.WorldConnectionInfo
 import com.jagex.game.runetek5.client.login.LoginStep
 import com.jagex.game.runetek5.client.window.WindowModeType
@@ -339,12 +340,21 @@ object Static701 {
 						if (WorldConnection.aClass255_4!!.worldId == 65535) {
 							WorldConnection.aClass255_4!!.worldId = -1
 						}
+						// Not part of the original client: from a Void lobby this may be host:port. It stays whole,
+						// because GameHostSelection.setGameHost, its only reader, works out the host and ports.
 						WorldConnection.aClass255_4!!.host = bitPacket3.readJagString()
 						if (ModeWhere.WTRC !== ServerEnvironment.LIVE) {
 							WorldConnection.aClass255_4!!.primaryPort = WorldConnection.aClass255_4!!.worldId + 50000
 							WorldConnection.aClass255_4!!.secondaryPort = WorldConnection.aClass255_4!!.worldId + 40000
 						}
-						if (ServerEnvironment.LIVE !== ModeWhere.aClass107_5 && (TcpPacket.CURRENT_REQUEST!!.isSameServer(WorldConnection.aClass255_3) || TcpPacket.CURRENT_REQUEST!!.isSameServer(WorldConnection.aClass255_1))) {
+						// Not part of the original client: a Void lobby's world is used in every environment until another is
+						// chosen, or the lobby would show the world the client was launched with as the current one.
+						val unchosen: Boolean = if (ClientFeatures.LOBBY) {
+							TcpPacket.CURRENT_REQUEST === WorldConnection.aClass255_3
+						} else {
+							ServerEnvironment.LIVE !== ModeWhere.aClass107_5 && (TcpPacket.CURRENT_REQUEST!!.isSameServer(WorldConnection.aClass255_3) || TcpPacket.CURRENT_REQUEST!!.isSameServer(WorldConnection.aClass255_1))
+						}
+						if (unchosen) {
 							HostPreparation.prepareHost()
 						}
 					} else {

@@ -66,6 +66,7 @@ on in the plugin manager (the Plugins button in the Settings tab) or with the co
 | `--login-modulus <hex>`, `--js5-modulus <hex>` | Give the server's keys in hex instead. |
 | `--require-keys` | Refuse to connect to a remote server that uses the standard Void keys, instead of warning. |
 | `--server <void\|jagex>` | The server's protocol. `void` (the default) suits a Void server; `jagex` restores the 2010 client's login through the lobby and its original packet sizes and scripts. |
+| `--lobby` | Log in to the server's lobby and choose a world there, instead of going straight in to the game. The server needs lobby support, so it is off by default; `--skip-lobby` turns it off again. |
 | `--packets <file>` | Override server packet sizes, one `<opcode>=<size>` per line (`-1` and `-2` for a size byte or short). |
 | `--world <id>` | The world. The default is 1. |
 | `--lang <english\|german>` | The language. The default is English. |
@@ -243,7 +244,10 @@ as a zip beside the jar.
 2. Start the relay, from WebSockets to the server's TCP port: `node tools/relay.mjs` (no
    dependencies; arguments `[listenPort=8081] [serverHost=localhost] [serverPort=43594]`), or
    `websockify 8081 localhost:43594`. The client connects to `ws://localhost:8081/proxy`, or to
-   `window.CONFIG.url` when the page sets it. The relay listens on 127.0.0.1 only (`HOST=0.0.0.0`
+   `window.CONFIG.url` when the page sets it. A relay leads to one server, so with `client.lobby`
+   and several worlds the page gives one for each, keyed by the address the lobby lists:
+   `window.CONFIG = { url: "wss://example.org/relay", relays: { "example.org:43595": "wss://example.org/relay2" } }`;
+   a world without an entry goes through `url`. The relay listens on 127.0.0.1 only (`HOST=0.0.0.0`
    for other machines) and takes WebSockets only from pages served by this computer;
    `ORIGINS=https://example.org` allows a hosted page's origin as well.
 3. Build with `./gradlew jsBrowserDevelopmentWebpack`, serve with `node tools/serve.mjs` (no
