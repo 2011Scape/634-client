@@ -186,28 +186,11 @@ object CS2Interpreter {
 			if (component!!.onLoadScript != null) {
 				@Pc(26) var hookRequest: HookRequest? = HookRequest()
 				hookRequest!!.source = component
-				hookRequest!!.params = lobbyLoadParams(interfaceId, component!!.onLoadScript!!)
+				hookRequest!!.params = component!!.onLoadScript
 				executeHookInternal(hookRequest, 2000000)
 			}
 			i++
 		}
-	}
-
-	/* Not part of the original client: the script that sets up the lobby window. */
-	private const val LOBBY_INIT_SCRIPT: Int = 3057
-
-	/**
-	 * Not part of the original client: the lobby window's load script takes 0 to log straight in to a
-	 * world or 1 to show the lobby, and the cache passes 0. With client.lobby on it gets 1, in a copy, as
-	 * the component keeps its own.
-	 */
-	private fun lobbyLoadParams(interfaceId: Int, params: Array<Any?>): Array<Any?> {
-		if (!ClientFeatures.LOBBY || interfaceId != ClientState.BASE_WINDOW_ID || params.size < 2 || params[0] != LOBBY_INIT_SCRIPT) {
-			return params
-		}
-		val shown: Array<Any?> = params.copyOf()
-		shown[1] = 1
-		return shown
 	}
 
 	@OriginalMember(owner = "client!kca", name = "a", descriptor = "(IZ)V")
