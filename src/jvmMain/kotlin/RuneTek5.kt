@@ -30,7 +30,8 @@ import java.util.regex.Pattern
  * --js5-modulus <hex>         the file server RSA modulus
  * --server <void|jagex>       the server's protocol: Void's (default) or the 2010 client's
  * --lobby, --skip-lobby       log in to the server's lobby and choose a world there, or straight in to the
- *                             game (default skip); a Void server needs lobby support for it
+ *                             game (default lobby on play.2011.rs, skip on any other server, as a Void
+ *                             server needs lobby support for it)
  * --packets <file>            server packet sizes to override, one <opcode>=<size> per line
  * --world <id>                the world id (default 1)
  * --lang <english|german>     the language (default english)
@@ -158,6 +159,10 @@ object RuneTek5 {
             System.setProperty("client.port", Integer.toString(DEFAULT_PORT))
         }
         setDefault("client.address", DEFAULT_ADDRESS)
+        // Its worlds are only listed in the lobby, which other servers might not have
+        if (System.getProperty("client.address") == DEFAULT_ADDRESS) {
+            setDefault("client.lobby", "true")
+        }
 
         // The launcher's defaults (shared with the browser page), each kept only when no option set it.
         LauncherDefaults.apply(screenHeight())

@@ -66,7 +66,7 @@ on in the plugin manager (the Plugins button in the Settings tab) or with the co
 | `--login-modulus <hex>`, `--js5-modulus <hex>` | Give the server's keys in hex instead. |
 | `--require-keys` | Refuse to connect to a remote server that uses the standard Void keys, instead of warning. |
 | `--server <void\|jagex>` | The server's protocol. `void` (the default) suits a Void server; `jagex` restores the 2010 client's login through the lobby and its original packet sizes and scripts. |
-| `--lobby` | Log in to the server's lobby and choose a world there, instead of going straight in to the game. The server needs lobby support, so it is off by default; `--skip-lobby` turns it off again. |
+| `--lobby` | Log in to the server's lobby and choose a world there, instead of going straight in to the game. On by default for `play.2011.rs` and off for any other server, as the server needs lobby support; `--skip-lobby` goes straight in to the game. |
 | `--packets <file>` | Override server packet sizes, one `<opcode>=<size>` per line (`-1` and `-2` for a size byte or short). |
 | `--world <id>` | The world. The default is 1. |
 | `--lang <english\|german>` | The language. The default is English. |
