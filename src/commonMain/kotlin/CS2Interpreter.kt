@@ -2168,7 +2168,9 @@ object CS2Interpreter {
 				if (opcode == ClientScriptOpCode.WORLDLIST_SWITCH) {
 					var worldId: Int = ScriptRunner.intStack[--CS2State.intStackPtr]
 					string3 = CS2State.stringStack[--CS2State.stringStackPtr]
-					if (ClientState.mainLogicStep === MainLogicStep.STEP_LOBBY_SCREEN && LoginManager.loginStep === LoginStep.IDLE && LobbyManager.accountCreationStep == 0) {
+					// Not part of the original client: the lobby says it couldn't contact a world that is offline.
+					var offline: Boolean = ClientFeatures.LOBBY && WorldMeta.getWorldDescriptor(worldId)?.population == -1
+					if (!offline && ClientState.mainLogicStep === MainLogicStep.STEP_LOBBY_SCREEN && LoginManager.loginStep === LoginStep.IDLE && LobbyManager.accountCreationStep == 0) {
 						ScriptRunner.intStack[CS2State.intStackPtr++] = if (GameHostSelection.setGameHost(string3, worldId)) 1 else 0
 						return
 					}
