@@ -71,11 +71,13 @@ object WorldMeta {
 			val gameWorld: WorldDescriptor? = WorldMeta.WORLD_LIST_DESCRIPTORS!![worldId]
 			if (gameWorld != null) {
 				// Not part of the original client: a world that stops shows no ping, and one that is back is
-				// pinged again. The pings start over, as the one under way may be for this world.
+				// pinged again. A ping under way for it no longer counts.
 				if ((population == -1) != (gameWorld.population == -1)) {
 					gameWorld.ping = if (population == -1) NO_PING else -1
 					WorldListSorter.pingWorldIndex = 0
-					WorldListSorter.aClass2_Sub36_2 = null
+					if (WorldListSorter.pingedWorld === gameWorld) {
+						WorldListSorter.aClass2_Sub36_2 = null
+					}
 				}
 				gameWorld.population = population
 			}

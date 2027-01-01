@@ -55,6 +55,7 @@ object WorldConnection {
 				@Pc(25) val gameWorld: WorldDescriptor? = WorldConnection.WORLD_DESCRIPTORS_BYID[WorldListSorter.pingWorldIndex]
 				if (gameWorld != null && gameWorld.ping == -1) {
 					if (WorldListSorter.aClass2_Sub36_2 == null) {
+						WorldListSorter.pingedWorld = gameWorld
 						// Not part of the original client: a Void lobby's address may have a port, or be empty for
 						// the host the client was launched with. (activity holds the host, address the activity.)
 						WorldListSorter.aClass2_Sub36_2 = if (ClientFeatures.LOBBY) {
@@ -69,8 +70,8 @@ object WorldConnection {
 					if (ping == -1) {
 						return
 					}
-					gameWorld.ping = ping
-					WorldListSorter.pingWorldIndex++
+					// The list may have been sorted since, so not always the world at this index
+					WorldListSorter.pingedWorld!!.ping = ping
 					WorldListSorter.aClass2_Sub36_2 = null
 				} else {
 					WorldListSorter.pingWorldIndex++
