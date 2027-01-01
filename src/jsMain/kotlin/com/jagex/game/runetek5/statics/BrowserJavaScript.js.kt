@@ -15,9 +15,6 @@ actual object BrowserJavaScript {
 	actual fun evalJavaScript(applet: Applet?, string: String?) {
 		throw NativeUnavailableException("evalJavaScript")
 	}
-	actual fun callJavaScriptWithArgs(string: String?, objects: Array<Any?>?, applet: Applet?): Any? {
-		throw NativeUnavailableException("callJavaScriptWithArgs")
-	}
 	actual fun callJavaScript(applet: Applet?, string: String?): Any? {
 		throw NativeUnavailableException("callJavaScript")
 	}

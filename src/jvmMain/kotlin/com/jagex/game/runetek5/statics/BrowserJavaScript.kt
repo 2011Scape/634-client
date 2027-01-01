@@ -20,14 +20,6 @@ actual object BrowserJavaScript {
 		invokeOnWindow(applet, "eval", arrayOf<Class<*>>(String::class.java), arrayOf<Any?>(string))
 	}
 
-	@OriginalMember(owner = "client!bt", name = "a", descriptor = "(Ljava/lang/String;[Ljava/lang/Object;Ljava/applet/Applet;B)Ljava/lang/Object;")
-	@JvmStatic
-	@Throws(Throwable::class)
-	actual fun callJavaScriptWithArgs(@OriginalArg(0) string: String?, @OriginalArg(1) objects: Array<Any?>?, @OriginalArg(2) applet: Applet?): Any? {
-		// Not part of the original client, which called JSObject.getWindow(arg2).call(arg0, arg1) here.
-		return invokeOnWindow(applet, "call", arrayOf<Class<*>>(String::class.java, Array<Any>::class.java), arrayOf<Any?>(string, objects))
-	}
-
 	@OriginalMember(owner = "client!bt", name = "a", descriptor = "(BLjava/applet/Applet;Ljava/lang/String;)Ljava/lang/Object;")
 	@JvmStatic
 	@Throws(Throwable::class)

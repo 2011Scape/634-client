@@ -407,31 +407,6 @@ class SignLink : Runnable {
 						} else if (!this.microsoftJava && kind === SignedResourceType.UPDATE_MOUSE_CURSOR) {
 							objects = signedResource.objectData as Array<Any?>?
 							cursorManagerSetCustomCursor(this.cursorManager, objects!![0] as Component?, objects[1] as IntArray?, signedResource.intData1, signedResource.intData2, objects[2] as Point?)
-						} else if (kind === SignedResourceType.OPEN_PAGE) {
-							try {
-								if (!SystemInfo.operatingSystemLowercase!!.startsWith("win")) {
-									throw Exception()
-								}
-								string = signedResource.objectData as String?
-								if (!string!!.startsWith("http://") && !string.startsWith("https://")) {
-									throw Exception()
-								}
-								// Not part of the original client: no '%', which cmd expands (%USERNAME%) even
-								// inside the quotes openUrlWithCmd puts the address in.
-								@Pc(525) val string2: String = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?&=,.+-_#:/*"
-								@Pc(527) var i: Int = 0
-								while (string.length > i) {
-									if (string2.indexOf(string[i]) == -1) {
-										throw Exception()
-									}
-									i++
-								}
-								openUrlWithCmd(string)
-								signedResource.result = null
-							} catch (@Pc(566) ex3: Exception) {
-								signedResource.result = ex3
-								throw ex3
-							}
 						} else {
 							throw Exception("")
 						}
@@ -558,11 +533,6 @@ class SignLink : Runnable {
 		return this.microsoftPcmDevice
 	}
 
-	@OriginalMember(owner = "client!wea", name = "b", descriptor = "(Ljava/lang/String;I)Lclient!of;")
-	fun openPage(@OriginalArg(0) url: String?): SignedResource {
-		return this.enqueue(0, SignedResourceType.OPEN_PAGE, 0, url)
-	}
-
 	@OriginalMember(owner = "client!wea", name = "a", descriptor = "(IIIILjava/lang/Object;)Lclient!of;")
 	private fun enqueue(@OriginalArg(1) intData2: Int, @OriginalArg(2) kind: SignedResourceType?, @OriginalArg(3) intData1: Int, @OriginalArg(4) `object`: Any?): SignedResource {
 		@Pc(3) val signedResource: SignedResource = SignedResource()
@@ -668,9 +638,6 @@ class SignLink : Runnable {
 		@OriginalMember(owner = "client!wea", name = "q", descriptor = "I")
 		@JvmField
 		var cacheId: Int = 0
-		@OriginalMember(owner = "client!qt", name = "o", descriptor = "Lclient!wea;")
-		@JvmField
-		var signLink: SignLink? = null
 		@OriginalMember(owner = "client!sk", name = "d", descriptor = "Lclient!wea;")
 		@JvmField
 		var PACKET_3: SignLink? = null

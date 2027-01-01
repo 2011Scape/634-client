@@ -33,6 +33,3 @@ expect fun cursorManagerMoveMouse(cursorManager: Any?, x: Int, y: Int)
 expect fun cursorManagerShowCursor(cursorManager: Any?, component: Component?, visible: Boolean)
 
 expect fun cursorManagerSetCustomCursor(cursorManager: Any?, component: Component?, pixels: IntArray?, width: Int, height: Int, hotspot: Point?)
-
-/* Opens `url` with "cmd /c start" (Windows). */
-expect fun openUrlWithCmd(url: String?)

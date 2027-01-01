@@ -15,7 +15,6 @@
     <ID>EmptyCatchBlock:ClientCommandProcessor.kt$ClientCommandProcessor${ }</ID>
     <ID>EmptyCatchBlock:ClientFeatures.kt$ClientFeatures${ }</ID>
     <ID>EmptyCatchBlock:ClientLogout.kt$ClientLogout${ }</ID>
-    <ID>EmptyCatchBlock:ClientURLTools.kt$ClientURLTools${ }</ID>
     <ID>EmptyCatchBlock:ColorImageCacheEntry.kt$ColorImageCacheEntry.Companion${ }</ID>
     <ID>EmptyCatchBlock:Console.kt$Console${ }</ID>
     <ID>EmptyCatchBlock:ConsoleScriptRunner.kt$ConsoleScriptRunner${ }</ID>
@@ -624,10 +623,6 @@
     <ID>SwallowedException:ClientScript.kt$ClientScript.Companion$@Pc(191) ex: Exception</ID>
     <ID>SwallowedException:ClientScript.kt$ClientScript.Companion$@Pc(34) ex: Exception</ID>
     <ID>SwallowedException:ClientScript.kt$ClientScript.Companion$@Pc(47) ex3: Exception</ID>
-    <ID>SwallowedException:ClientURLTools.kt$ClientURLTools$@Pc(103) ex3: Throwable</ID>
-    <ID>SwallowedException:ClientURLTools.kt$ClientURLTools$@Pc(123) ex4: Exception</ID>
-    <ID>SwallowedException:ClientURLTools.kt$ClientURLTools$@Pc(50) ex: Throwable</ID>
-    <ID>SwallowedException:ClientURLTools.kt$ClientURLTools$@Pc(84) ex2: Exception</ID>
     <ID>SwallowedException:ColorImageCacheEntry.kt$ColorImageCacheEntry.Companion$@Pc(18) ex: Exception</ID>
     <ID>SwallowedException:ColorImageCacheEntry.kt$ColorImageCacheEntry.Companion$@Pc(29) ex: Exception</ID>
     <ID>SwallowedException:ColorImageCacheEntry.kt$ColorImageCacheEntry.Companion$@Pc(40) ex: Exception</ID>
@@ -846,7 +841,6 @@
     <ID>ThrowingExceptionsWithoutMessageOrCause:ClientCommandProcessor.kt$ClientCommandProcessor$RuntimeException()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:ClientPacket.kt$ClientPacket$IllegalStateException()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:ClientTrigger.kt$ClientTrigger$IllegalStateException()</ID>
-    <ID>ThrowingExceptionsWithoutMessageOrCause:ClientURLTools.kt$ClientURLTools$IllegalArgumentException()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:CursorManager.kt$CursorManager$NullPointerException()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:D3DEnumTranslator.kt$D3DEnumTranslator$IllegalArgumentException()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:D3DTexture2D.kt$D3DTexture2D$RuntimeException()</ID>
@@ -1047,10 +1041,6 @@
     <ID>TooGenericExceptionCaught:ClientScript.kt$ClientScript.Companion$@Pc(191) ex: Exception</ID>
     <ID>TooGenericExceptionCaught:ClientScript.kt$ClientScript.Companion$@Pc(34) ex: Exception</ID>
     <ID>TooGenericExceptionCaught:ClientScript.kt$ClientScript.Companion$@Pc(47) ex3: Exception</ID>
-    <ID>TooGenericExceptionCaught:ClientURLTools.kt$ClientURLTools$@Pc(103) ex3: Throwable</ID>
-    <ID>TooGenericExceptionCaught:ClientURLTools.kt$ClientURLTools$@Pc(123) ex4: Exception</ID>
-    <ID>TooGenericExceptionCaught:ClientURLTools.kt$ClientURLTools$@Pc(50) ex: Throwable</ID>
-    <ID>TooGenericExceptionCaught:ClientURLTools.kt$ClientURLTools$@Pc(84) ex2: Exception</ID>
     <ID>TooGenericExceptionCaught:ColorImageCacheEntry.kt$ColorImageCacheEntry.Companion$@Pc(18) ex: Exception</ID>
     <ID>TooGenericExceptionCaught:ColorImageCacheEntry.kt$ColorImageCacheEntry.Companion$@Pc(29) ex: Exception</ID>
     <ID>TooGenericExceptionCaught:ColorImageCacheEntry.kt$ColorImageCacheEntry.Companion$@Pc(40) ex: Exception</ID>
@@ -1658,7 +1648,6 @@
     <ID>UseRequire:AbstractNativeToolkit.kt$AbstractNativeToolkit$throw IllegalArgumentException("")</ID>
     <ID>UseRequire:AbstractNativeToolkit.kt$AbstractNativeToolkit$throw IllegalArgumentException()</ID>
     <ID>UseRequire:ByteArrayWrapper.kt$ByteArrayWrapper.Companion$throw IllegalArgumentException()</ID>
-    <ID>UseRequire:ClientURLTools.kt$ClientURLTools$throw IllegalArgumentException()</ID>
     <ID>UseRequire:D3DEnumTranslator.kt$D3DEnumTranslator$throw IllegalArgumentException("")</ID>
     <ID>UseRequire:D3DEnumTranslator.kt$D3DEnumTranslator$throw IllegalArgumentException()</ID>
     <ID>UseRequire:DataType.kt$DataType.Companion$throw IllegalArgumentException("")</ID>

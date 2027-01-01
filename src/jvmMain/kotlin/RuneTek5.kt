@@ -32,6 +32,8 @@ import java.util.regex.Pattern
  * --lobby, --skip-lobby       log in to the server's lobby and choose a world there, or straight in to the
  *                             game (default lobby on play.2011.rs, skip on any other server, as a Void
  *                             server needs lobby support for it)
+ * --site <url>                the website the login screen's links lead to (default https://2011.rs on
+ *                             play.2011.rs, the 2010 client's www.runescape.com on any other server)
  * --packets <file>            server packet sizes to override, one <opcode>=<size> per line
  * --world <id>                the world id (default 1)
  * --lang <english|german>     the language (default english)
@@ -64,6 +66,9 @@ object RuneTek5 {
 
     /** The server the launcher connects to when no --address is given. */
     private const val DEFAULT_ADDRESS: String = "play.2011.rs"
+
+    /** The website of the server at [DEFAULT_ADDRESS]. */
+    private const val DEFAULT_SITE: String = "https://2011.rs"
 
     /** The port a Void server listens on. */
     private const val DEFAULT_PORT: Int = 43594
@@ -98,6 +103,7 @@ object RuneTek5 {
                 "--server" -> System.setProperty("client.server", value(args, ++i, arg))
                 "--lobby" -> System.setProperty("client.lobby", "true")
                 "--skip-lobby" -> System.setProperty("client.lobby", "false")
+                "--site" -> System.setProperty("client.site", value(args, ++i, arg))
                 "--packets" -> System.setProperty("client.packets", path(value(args, ++i, arg)).toString())
                 "--world" -> world = Integer.toString(Integer.parseInt(value(args, ++i, arg)))
                 "--lang" -> lang = value(args, ++i, arg)
@@ -162,6 +168,7 @@ object RuneTek5 {
         // Its worlds are only listed in the lobby, which other servers might not have
         if (System.getProperty("client.address") == DEFAULT_ADDRESS) {
             setDefault("client.lobby", "true")
+            setDefault("client.site", DEFAULT_SITE)
         }
 
         // The launcher's defaults (shared with the browser page), each kept only when no option set it.
@@ -319,7 +326,7 @@ object RuneTek5 {
     private fun usage() {
         System.err.println("""
             usage: RuneTek5 [--address host] [--port port] [--keys game.properties]
-                            [--login-modulus hex] [--js5-modulus hex] [--require-keys] [--server void|jagex] [--lobby|--skip-lobby] [--packets file]
+                            [--login-modulus hex] [--js5-modulus hex] [--require-keys] [--server void|jagex] [--lobby|--skip-lobby] [--site url] [--packets file]
                             [--world id] [--lang english|german]
                             [--debug] [--[no-]zoom] [--render-distance x] [--fps n] [--scale x] [--msaa n] [--smaa] [--render-scale x] [--no-a2c] [--toolkit hd|opengl|java] [--plugins dir] [--no-plugins] [--prices url|none] [--[no-]console] [--[no-]shift-drop] [--dev] [--dev-commands]""".trimIndent())
     }

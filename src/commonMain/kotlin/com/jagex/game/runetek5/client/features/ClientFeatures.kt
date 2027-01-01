@@ -120,6 +120,13 @@ object ClientFeatures {
 	@JvmField
 	val LOBBY: Boolean = VOID && lang.getBoolean("client.lobby")
 
+	/**
+	 * client.site: the website the login screen's links lead to, such as `https://2011.rs`, or null for
+	 * the 2010 client's www.runescape.com.
+	 */
+	@JvmField
+	val SITE: String? = lang.getProperty("client.site")
+
 	/** The size of each server packet, by opcode, where it differs from the client's own; -3 means none. */
 	private val PACKET_SIZES: IntArray = packetSizes(lang.getProperty("client.packets"))
 
