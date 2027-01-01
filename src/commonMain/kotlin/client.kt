@@ -115,7 +115,6 @@ import com.jagex.game.runetek5.js5.request.RequestManager
 import com.jagex.game.runetek5.client.PingWorker
 import com.jagex.game.runetek5.client.input.mouse.MouseManager
 import com.jagex.game.runetek5.client.ClientState
-import com.jagex.game.runetek5.client.web.ClientURLTools
 import com.jagex.game.runetek5.preference.impl.ToolkitOption
 import com.jagex.game.runetek5.utils.Utils
 import lang.Class
@@ -780,7 +779,6 @@ class client : GameShell() {
 			// close-up, so the game's scrolling textures sit at one phase on every toolkit (SmokeTest.heldTick)
 			ClientState.activeToolkit!!.tick(if (SmokeTest.heldTick >= 0) SmokeTest.heldTick else Utils.currentTimeMillis().toInt())
 		}
-		ClientURLTools.processPendingUrlOpen()
 		KeyRecorder.keyCachePointerPoss = 0
 		client.maximumHeldKeys = 0
 		@Pc(91) var keyLog: KeyRecord? = KeyRecorder.keyRecorder!!.removeFirstRecorded()

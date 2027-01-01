@@ -103,9 +103,12 @@ private fun readClientSwitches() {
     }
 }
 
-/* The switches only a development page takes from its address. */
+/*
+ * The switches only a development page takes from its address. client.site is one as a link could
+ * otherwise send a player who clicks "Create account" or "Recover password" to a copy of the website.
+ */
 private fun isDevelopmentSwitch(key: String): Boolean =
-    key == "client.test" || key.startsWith("client.test.") || key == "client.devCommands"
+    key == "client.test" || key.startsWith("client.test.") || key == "client.devCommands" || key == "client.site"
 
 /*
  * The client.* options a hosted page gives in its configuration, before the bundle loads:

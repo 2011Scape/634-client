@@ -67,6 +67,7 @@ on in the plugin manager (the Plugins button in the Settings tab) or with the co
 | `--require-keys` | Refuse to connect to a remote server that uses the standard Void keys, instead of warning. |
 | `--server <void\|jagex>` | The server's protocol. `void` (the default) suits a Void server; `jagex` restores the 2010 client's login through the lobby and its original packet sizes and scripts. |
 | `--lobby` | Log in to the server's lobby and choose a world there, instead of going straight in to the game. On by default for `play.2011.rs` and off for any other server, as the server needs lobby support; `--skip-lobby` goes straight in to the game. |
+| `--site <url>` | The website the login screen's links lead to, such as `https://2011.rs`. That is the default for `play.2011.rs`; for any other server it is the original `www.runescape.com`. |
 | `--packets <file>` | Override server packet sizes, one `<opcode>=<size>` per line (`-1` and `-2` for a size byte or short). |
 | `--world <id>` | The world. The default is 1. |
 | `--lang <english\|german>` | The language. The default is English. |
@@ -263,7 +264,7 @@ as a zip beside the jar.
    version, and `tele 3222 3218` takes an admin player to Lumbridge (so does ctrl-clicking the
    minimap). Switches go in the address (`?client.msaa=4`) or a hosted page's `window.CONFIG`. A
    hosted page ignores the development switches in its address (`client.test*`,
-   `client.devCommands`). `window.__log` holds the last 500 console lines. Leaving the page closes
+   `client.devCommands`) and `client.site`, which it gives in `window.CONFIG`. `window.__log` holds the last 500 console lines. Leaving the page closes
    the client's connections, so the server logs the player out at once.
 5. For the smoke test, open `http://localhost:8080/?client.test=smoke&client.test.toolkit=1`. It
    logs in as `smoketest`, runs the desktop test's checks without the launcher's defaults, compares

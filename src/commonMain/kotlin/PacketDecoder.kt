@@ -44,7 +44,7 @@ import com.jagex.game.runetek5.client.features.ClientFeatures
 import com.jagex.game.runetek5.client.features.ConsoleEditing
 import com.jagex.game.runetek5.client.loading.screen.op.instance.PriorityIfPositionUpdate
 import com.jagex.game.runetek5.cache.node.ObjStack
-import com.jagex.game.runetek5.client.web.ClientURLTools
+import net.openWebPage
 import com.jagex.game.runetek5.client.login.LoginManager
 import com.jagex.game.runetek5.client.input.console.Console
 import com.jagex.game.runetek5.config.TypeLists
@@ -1501,7 +1501,7 @@ object PacketDecoder {
 													@Pc(4856) val urlBytes: ByteArray = ByteArray(BufferedConnectionContext.currentPacketSize)
 													BufferedConnectionContext.receivedBuffer.readEncryptedBytes(BufferedConnectionContext.currentPacketSize, urlBytes)
 													string5 = Utils.readString(urlBytes, BufferedConnectionContext.currentPacketSize, 0)
-													ClientURLTools.openUrl(string5, GameShell.signLink, GamePreferences.uid!!.toolkit!!.getValue() == 1, true)
+													openWebPage(string5)
 													BufferedConnectionContext.currentPacket = null
 													return true
 												} else if (ServerProt.SOUND_SYNTH === BufferedConnectionContext.currentPacket) {

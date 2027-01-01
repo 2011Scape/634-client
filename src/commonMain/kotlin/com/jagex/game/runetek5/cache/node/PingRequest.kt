@@ -18,8 +18,13 @@ class PingRequest : Node {
 	@JvmField
 	val address: String?
 
+	/** The world's port, or 0 to ping the host alone. Not part of the original client. */
+	@JvmField
+	val port: Int
+
 	@OriginalMember(owner = "client!mj", name = "<init>", descriptor = "(Ljava/lang/String;)V")
-	constructor(@OriginalArg(0) string: String?) {
+	constructor(@OriginalArg(0) string: String?, port: Int = 0) {
 		this.address = string
+		this.port = port
 	}
 }

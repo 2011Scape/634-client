@@ -2,7 +2,9 @@ package com.jagex.game.runetek5.network.world
 
 import com.jagex.game.runetek5.Country
 import com.jagex.game.runetek5.OrthoMode
+import com.jagex.game.runetek5.WorldListSorter
 import com.jagex.game.runetek5.buffer.Packet
+import net.NO_PING
 import org.openrs2.deob.annotation.OriginalArg
 import org.openrs2.deob.annotation.OriginalMember
 import org.openrs2.deob.annotation.Pc
@@ -66,8 +68,18 @@ object WorldMeta {
 			if (population == 65535) {
 				population = -1
 			}
-			if (WorldMeta.WORLD_LIST_DESCRIPTORS!![worldId] != null) {
-				WorldMeta.WORLD_LIST_DESCRIPTORS!![worldId]!!.population = population
+			val gameWorld: WorldDescriptor? = WorldMeta.WORLD_LIST_DESCRIPTORS!![worldId]
+			if (gameWorld != null) {
+				// Not part of the original client: a world that stops shows no ping, and one that is back is
+				// pinged again. A ping under way for it no longer counts.
+				if ((population == -1) != (gameWorld.population == -1)) {
+					gameWorld.ping = if (population == -1) NO_PING else -1
+					WorldListSorter.pingWorldIndex = 0
+					if (WorldListSorter.pingedWorld === gameWorld) {
+						WorldListSorter.aClass2_Sub36_2 = null
+					}
+				}
+				gameWorld.population = population
 			}
 			i++
 		}

@@ -5,6 +5,7 @@ import com.jagex.game.runetek5.core.datastruct.key.Deque
 import com.jagex.game.runetek5.cache.node.Node
 import jagex3.jagmisc.jagmisc
 import net.InetAddress
+import net.pingWorld
 import org.openrs2.deob.annotation.OriginalArg
 import org.openrs2.deob.annotation.OriginalClass
 import org.openrs2.deob.annotation.OriginalMember
@@ -68,6 +69,10 @@ class PingWorker @OriginalMember(owner = "client!pha", name = "<init>", descript
 			}
 			pingRequest = node
 		}
+		if (pingRequest.port > 0) {
+			pingWorld(pingRequest.address!!, pingRequest.port) { pingRequest.ping = it }
+			return true
+		}
 		@Pc(64) var pingTime: Int
 		try {
 			@Pc(49) val address: ByteArray = net.getByName(pingRequest.address).getAddress()
@@ -80,13 +85,13 @@ class PingWorker @OriginalMember(owner = "client!pha", name = "<init>", descript
 	}
 
 	@OriginalMember(owner = "client!pha", name = "a", descriptor = "(ILjava/lang/String;)Lclient!mj;")
-	fun requestPing(@OriginalArg(1) string: String?): PingRequest? {
+	fun requestPing(@OriginalArg(1) string: String?, port: Int = 0): PingRequest? {
 		if (this.thread == null) {
 			throw IllegalStateException("")
 		} else if (string == null) {
 			throw IllegalArgumentException("")
 		} else {
-			@Pc(29) val pingRequest: PingRequest = PingRequest(string)
+			@Pc(29) val pingRequest: PingRequest = PingRequest(string, port)
 			this.enqueue(pingRequest)
 			return pingRequest
 		}

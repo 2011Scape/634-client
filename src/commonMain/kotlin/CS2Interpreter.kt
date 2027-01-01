@@ -82,7 +82,7 @@ import com.jagex.game.runetek5.client.features.HdOptionsScreen
 import com.jagex.game.runetek5.client.features.LootTrackerScreen
 import com.jagex.game.runetek5.client.features.PluginManagerScreen
 import com.jagex.game.runetek5.client.features.XpTrackerScreen
-import com.jagex.game.runetek5.client.web.ClientURLTools
+import net.openWebPage
 import com.jagex.game.runetek5.rendering.MessageBox
 import com.jagex.game.runetek5.graphics.map.worldmap.WorldMap
 import com.jagex.game.runetek5.client.input.console.Console
@@ -1076,7 +1076,7 @@ object CS2Interpreter {
 						return
 					}
 					string = if (GameShell.quitUrl == null) ServerEnvironment.getUrl() else GameShell.quitUrl
-					ClientURLTools.openUrl(string, GameShell.signLink, GamePreferences.uid!!.toolkit!!.getValue() == ToolkitType.GL, false)
+					openWebPage(string)
 					return
 				}
 				if (opcode == ClientScriptOpCode.LASTLOGIN) {
@@ -1100,9 +1100,9 @@ object CS2Interpreter {
 						WindowModeRequest.requestWindowMode(WindowModeType.fromId(GamePreferences.uid!!.fixedScreen!!.getValue()), -1, false, -1)
 					}
 					string = CS2State.stringStack[--CS2State.stringStackPtr]
-					var newWindow: Boolean = ScriptRunner.intStack[--CS2State.intStackPtr] == 1
-					string2 = ServerEnvironment.getUrl() + string
-					ClientURLTools.openUrl(string2, GameShell.signLink, GamePreferences.uid!!.toolkit!!.getValue() == ToolkitType.GL, newWindow)
+					// Not part of the original client: whether to open a new window, as the game has no page to replace.
+					CS2State.intStackPtr--
+					openWebPage(ServerEnvironment.getUrl() + string)
 					return
 				}
 				if (opcode == 5422) {
@@ -2168,7 +2168,9 @@ object CS2Interpreter {
 				if (opcode == ClientScriptOpCode.WORLDLIST_SWITCH) {
 					var worldId: Int = ScriptRunner.intStack[--CS2State.intStackPtr]
 					string3 = CS2State.stringStack[--CS2State.stringStackPtr]
-					if (ClientState.mainLogicStep === MainLogicStep.STEP_LOBBY_SCREEN && LoginManager.loginStep === LoginStep.IDLE && LobbyManager.accountCreationStep == 0) {
+					// Not part of the original client: the lobby says it couldn't contact a world that is offline.
+					var offline: Boolean = ClientFeatures.LOBBY && WorldMeta.getWorldDescriptor(worldId)?.population == -1
+					if (!offline && ClientState.mainLogicStep === MainLogicStep.STEP_LOBBY_SCREEN && LoginManager.loginStep === LoginStep.IDLE && LobbyManager.accountCreationStep == 0) {
 						ScriptRunner.intStack[CS2State.intStackPtr++] = if (GameHostSelection.setGameHost(string3, worldId)) 1 else 0
 						return
 					}

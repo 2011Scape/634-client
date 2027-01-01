@@ -41,7 +41,3 @@ actual fun cursorManagerShowCursor(cursorManager: Any?, component: Component?, v
 actual fun cursorManagerSetCustomCursor(cursorManager: Any?, component: Component?, pixels: IntArray?, width: Int, height: Int, hotspot: Point?) {
 	throw NativeUnavailableException("CursorManager.setcustomcursor")
 }
-
-actual fun openUrlWithCmd(url: String?) {
-	throw NativeUnavailableException("cmd /c start")
-}

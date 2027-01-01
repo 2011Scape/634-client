@@ -41,8 +41,3 @@ actual fun cursorManagerShowCursor(cursorManager: Any?, component: Component?, v
 actual fun cursorManagerSetCustomCursor(cursorManager: Any?, component: Component?, pixels: IntArray?, width: Int, height: Int, hotspot: Point?) {
 	Class.forName("com.jagex.game.runetek5.client.input.mouse.CursorManager").getDeclaredMethod("setcustomcursor", java.awt.Component::class.java, IntArray::class.java, java.lang.Integer.TYPE, java.lang.Integer.TYPE, Point::class.java).invoke(cursorManager, component, pixels, Integer.valueOf(width), java.lang.Integer(height), hotspot)
 }
-
-@Suppress("DEPRECATION")
-actual fun openUrlWithCmd(url: String?) {
-	Runtime.getRuntime().exec("cmd /c start \"j\" \"" + url + "\"")
-}

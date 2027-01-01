@@ -10,7 +10,6 @@ import lang.reflect.Method
 
 expect object BrowserJavaScript {
 	fun evalJavaScript(applet: Applet?, string: String?)
-	fun callJavaScriptWithArgs(string: String?, objects: Array<Any?>?, applet: Applet?): Any?
 	fun callJavaScript(applet: Applet?, string: String?): Any?
 	var javaScriptEnabled: Boolean
 	fun isNotShowingVideoAd(): Boolean

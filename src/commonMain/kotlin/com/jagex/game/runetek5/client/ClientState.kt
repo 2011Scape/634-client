@@ -43,7 +43,6 @@ import com.jagex.game.runetek5.client.input.camera.Camera
 import com.jagex.game.runetek5.client.input.keyboard.KeyRecorder
 import com.jagex.game.runetek5.client.login.LoginManager
 import com.jagex.game.runetek5.client.menu.MiniMenu
-import com.jagex.game.runetek5.client.web.ClientURLTools
 import com.jagex.game.runetek5.client.window.WindowMode
 import com.jagex.game.runetek5.config.Resource
 import com.jagex.game.runetek5.config.TypeLists
