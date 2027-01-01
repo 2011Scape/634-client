@@ -57,8 +57,13 @@ object WorldConnection {
 					if (WorldListSorter.aClass2_Sub36_2 == null) {
 						// Not part of the original client: a Void lobby's address may have a port, or be empty for
 						// the host the client was launched with. (activity holds the host, address the activity.)
-						val host: String? = if (ClientFeatures.LOBBY) WorldAddress.host(gameWorld.activity).ifEmpty { WorldConnection.aClass255_3!!.host } else gameWorld.activity
-						WorldListSorter.aClass2_Sub36_2 = PingWorker.aClass262_1!!.requestPing(host)
+						WorldListSorter.aClass2_Sub36_2 = if (ClientFeatures.LOBBY) {
+							val world: WorldConnectionInfo = WorldConnectionInfo()
+							WorldAddress.apply(world, gameWorld.activity, WorldConnection.aClass255_3!!)
+							PingWorker.aClass262_1!!.requestPing(world.host, world.primaryPort)
+						} else {
+							PingWorker.aClass262_1!!.requestPing(gameWorld.activity)
+						}
 					}
 					@Pc(50) val ping: Int = WorldListSorter.aClass2_Sub36_2!!.ping
 					if (ping == -1) {
