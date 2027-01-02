@@ -269,7 +269,7 @@ void main() {
     gPrimary = vColor;
     // whether the game's lights reached this draw (its colour already carries day and night)
     bool lightsApplied = false;
-    bool mapped = uUseTexture[0] && uIs3D[0] == 0 && hdHasMaps(uHdMapSlot);
+    bool mapped = uUseTexture[0] && uIs3D[0] == 0 && hdMapsForDraw(uHdMapSlot, uHdGround != 0);
     // 634HD: an unlit material (hd_material.glsl; the fire cape, lava): the texture alone, the face
     // colour and every light passed over
     bool unlit = mapped && hdUnlit(uHdMapSlot);

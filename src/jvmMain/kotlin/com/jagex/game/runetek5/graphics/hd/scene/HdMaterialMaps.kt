@@ -101,6 +101,7 @@ class HdMaterialMaps {
             slots[m.texture] = slot
             val glow: Int = slot * 16
             table.putFloat(glow, if (m.glow == null) 0.0f else glowFiles.indexOf(m.texture.toString() + "/" + m.glow) + 1.0f).putFloat(glow + 4, m.glowStrength)
+                .putFloat(glow + 8, if (m.preserveModelColour) 1.0f else 0.0f)
             val flow: Int = MAX_MAPS * 16 + glow
             table.putFloat(flow, if (m.flowMap == null) 0.0f else flowNames.indexOf(m.flowMap) + 1.0f).putFloat(flow + 4, m.flowStrength)
                 .putFloat(flow + 8, if (m.flowDurationU > 0.0f) 1.0f / m.flowDurationU else 0.0f)

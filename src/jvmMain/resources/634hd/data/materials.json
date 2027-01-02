@@ -1,7 +1,7 @@
 {
   "materials": [
     {"texture": 40, "name": "fire cape", "flowMap": "lava_flow_map.png", "flowStrength": 0.05, "flowDuration": [12, 4], "uvScroll": [0, 0.1], "unlit": true},
-    {"texture": 110, "name": "lava", "flowMap": "lava_flow_map.png", "flowStrength": 0.05, "flowDuration": [36, 22], "uvScroll": [0, -0.05], "unlit": true, "light": [1.0, 0.45, 0.12], "glow": "glow.png", "glowStrength": 2.5},
+    {"texture": 110, "name": "lava", "preserveModelColour": true, "flowMap": "lava_flow_map.png", "flowStrength": 0.05, "flowDuration": [36, 22], "uvScroll": [0, -0.05], "unlit": true, "light": [1.0, 0.45, 0.12], "glow": "glow.png", "glowStrength": 2.5},
     {"texture": 895, "name": "swamp water", "water": {"surface": "#172114", "foam": "#737865", "depth": "#29521a", "opacity": 0.8, "specular": 0.1, "gloss": 100, "normalStrength": 0.05, "fresnel": 0.3, "duration": 1.2, "flat": true}},
     {"texture": 10001, "name": "634HD bark (detail, tools/make_detail_textures.py)", "albedo": "albedo.png"},
     {"texture": 10002, "name": "634HD stone (detail, tools/make_detail_textures.py)", "albedo": "albedo.png"},

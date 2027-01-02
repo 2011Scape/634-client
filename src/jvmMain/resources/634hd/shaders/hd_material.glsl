@@ -6,7 +6,7 @@
 #define HD_MAX_MAPS 128
 
 layout(std140) uniform HdMaterialMaps {
-    // x: the glow map's layer plus one (0: none), y: its strength
+    // x: the glow map's layer plus one (0: none), y: its strength, z: preserve immediate model colour
     vec4 hdMapGlow[HD_MAX_MAPS];
     // x: the flow map's layer plus one (0: none), y: its strength, z and w: 1 / the seconds the map
     // takes to slide once along u and v (0: it stands still)
@@ -54,6 +54,12 @@ vec3 hdAddHighlight(vec3 rgb, vec3 h) {
 
 bool hdHasMaps(int slot) {
     return slot >= 0 && hdOn(HD_MATERIALS);
+}
+
+// Terrain materials can also appear on coloured moving models, such as a fire projectile.
+bool hdMapsForDraw(int slot, bool ground) {
+    if (!hdHasMaps(slot)) return false;
+    return ground || hdMapGlow[slot].z < 0.5;
 }
 
 // Whether the material is drawn as its texture alone: no lighting, shadow or occlusion, the face
