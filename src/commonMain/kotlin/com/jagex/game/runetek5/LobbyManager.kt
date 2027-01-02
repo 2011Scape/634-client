@@ -63,6 +63,17 @@ object LobbyManager {
 		}
 	}
 
+	/** Logs in to the lobby of [world] from now on. Not part of the original client. */
+	@JvmStatic
+	fun useLobbyOf(world: WorldConnectionInfo) {
+		val lobby: WorldConnectionInfo = WorldConnectionInfo()
+		lobby.worldId = LoginManager.CURRENT_CONNECTION_CONTEXT!!.worldId
+		lobby.host = world.host
+		lobby.primaryPort = world.primaryPort
+		lobby.secondaryPort = world.secondaryPort
+		LoginManager.CURRENT_CONNECTION_CONTEXT = lobby
+	}
+
 	@OriginalMember(owner = "client!fba", name = "a", descriptor = "(I)V")
 	@JvmStatic
 	fun processAccountCreation() {

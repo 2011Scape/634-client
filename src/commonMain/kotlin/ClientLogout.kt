@@ -27,6 +27,10 @@ import com.jagex.game.runetek5.sound.player.song.SongPlayer
 import com.jagex.game.runetek5.vardomain.PlayerVarDomain
 import com.jagex.game.runetek5.config.TypeLists
 import com.jagex.game.runetek5.network.BufferedConnectionContext
+import com.jagex.game.runetek5.LobbyManager
+import com.jagex.game.runetek5.client.features.ClientFeatures
+import com.jagex.game.runetek5.network.WorldConnection
+import com.jagex.game.runetek5.network.packet.TcpPacket
 import kotlin.jvm.JvmStatic
 
 object ClientLogout {
@@ -83,6 +87,11 @@ object ClientLogout {
 		WorldMapDisplay.clearHiddenElements()
 		BufferedConnectionContext.NEXT_PING_UPDATE_TO_SERVER = 0L
 		PingWorker.aClass2_Sub36_1 = null
+		if (ClientFeatures.LOBBY) {
+			// Not part of the original client, which had separate lobby servers: a Void world has its own lobby, so
+			// leaving it leads there. The login screen uses the one the client was launched with.
+			LobbyManager.useLobbyOf(if (toLobby) TcpPacket.CURRENT_REQUEST!! else WorldConnection.aClass255_3!!)
+		}
 		if (toLobby) {
 			MainLogicStepTransition.setMainLogicStep(MainLogicStep.STEP_LOGGING_IN_FROM_GAME_TO_LOBBY)
 			return
